@@ -4460,7 +4460,9 @@
     "quickActions": "Quick Actions",
     "quickActionsSub": "Manage this cooperative",
     "manageMembers": "Manage Members",
-    "editProfile": "Edit Profile"
+    "editProfile": "Edit Profile",
+    "physicalAddress": "Physical address",
+    "postalAddress": "Postal address"
   },
   "coopProfilePage": {
     "title": "Edit Cooperative Profile",
@@ -4714,8 +4716,21 @@
       "sectorRequired": "Sector is required",
       "typeSectorMismatch": "Sector must match the institution type",
       "registeredOnRequired": "Registration date is required",
-      "regNoInUse": "This registration number is already in use."
-    }
+      "regNoInUse": "This registration number is already in use.",
+      "postalAddressRequired": "Postal address is required",
+      "sectorOtherRequired": "Describe the sector",
+      "sectorOtherMax": "Use 100 characters or fewer"
+    },
+    "coreFieldLocked": "Fixed once the cooperative is registered.",
+    "physicalAddressLabel": "Physical address",
+    "physicalAddressOptional": "Physical address (optional)",
+    "placeholderPhysicalAddress": "Plot or street, town",
+    "postalAddressLabel": "Postal address",
+    "postalAddressOptional": "Postal address (optional)",
+    "placeholderPostalAddress": "P.O. Box, town, postal code",
+    "sectorOtherLabel": "Which sector?",
+    "placeholderSectorOther": "e.g. Fishing",
+    "tinLocked": "Fixed once recorded."
   },
   "errorBoundary": {
     "title": "Something went wrong in this step.",

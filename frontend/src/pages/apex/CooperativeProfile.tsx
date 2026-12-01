@@ -63,6 +63,7 @@ const profileSchema = z
       .max(30, "coopProfile.errors.regNoMax"),
     tin: z.string().max(20, "coopProfile.errors.tinMax").optional().or(z.literal("")),
     address: z.string().max(255).optional().or(z.literal("")),
+    postal_address: z.string().max(255).optional().or(z.literal("")),
     georeference: z
       .string()
       .regex(georeferenceRegex, "coopProfile.errors.georeferenceFormat")
@@ -72,6 +73,11 @@ const profileSchema = z
     geographic_classif: z.enum(GEO_CLASSIF),
     phone: z.string().max(30).optional().or(z.literal("")),
     sector: z.string().min(1, "coopProfile.errors.sectorRequired"),
+    sector_other: z
+      .string()
+      .max(100, "coopProfile.errors.sectorOtherMax")
+      .optional()
+      .or(z.literal("")),
     status: z.enum(COOP_STATUS),
     registered_on: z.string().min(1, "coopProfile.errors.registeredOnRequired"),
     accounting_year: z.enum(ACCOUNTING_YEAR),
@@ -80,10 +86,14 @@ const profileSchema = z
   .refine((v) => isConsistent(v.institution_type, v.sector), {
     path: ["sector"],
     message: "coopProfile.errors.typeSectorMismatch",
+  })
+  .refine((v) => v.sector !== "other" || !!v.sector_other?.trim(), {
+    path: ["sector_other"],
+    message: "coopProfile.errors.sectorOtherRequired",
   });
 
-// TIN and address are optional on an existing profile (older records have none) but mandatory
-// when an apex registers a new cooperative.
+// TIN and both addresses are optional on an existing profile (older records have none) but
+// mandatory when an apex registers a new cooperative.
 const registerSchema = profileSchema
   .refine((v) => !!v.tin?.trim(), {
     path: ["tin"],
@@ -92,6 +102,10 @@ const registerSchema = profileSchema
   .refine((v) => !!v.address?.trim(), {
     path: ["address"],
     message: "coopProfile.errors.addressRequired",
+  })
+  .refine((v) => !!v.postal_address?.trim(), {
+    path: ["postal_address"],
+    message: "coopProfile.errors.postalAddressRequired",
   });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -111,6 +125,8 @@ export const CooperativeProfileForm: React.FC<CooperativeProfileFormProps> = ({
   const isEditing = !!existing;
   // The type decides the reporting forms: it is fixed once the cooperative has submitted data.
   const typeLocked = isEditing && !!existing?.has_submissions;
+  // A recorded TIN is fixed; an older cooperative registered without one can still add it.
+  const tinLocked = isEditing && !!existing?.tin?.trim();
 
   const [regNoError, setRegNoError] = useState<string | null>(null);
 
@@ -122,11 +138,13 @@ export const CooperativeProfileForm: React.FC<CooperativeProfileFormProps> = ({
       reg_no: existing?.reg_no ?? "",
       tin: existing?.tin ?? "",
       address: existing?.address ?? "",
+      postal_address: existing?.postal_address ?? "",
       georeference: existing?.georeference ?? "",
       region: (existing?.region as (typeof ESWATINI_REGIONS)[number]) ?? "Hhohho",
       geographic_classif: (existing?.geographic_classif as (typeof GEO_CLASSIF)[number]) ?? "Urban",
       phone: existing?.phone ?? "",
       sector: existing?.sector || sectorForType(existing?.institution_type ?? "sacco"),
+      sector_other: existing?.sector_other ?? "",
       status: (existing?.status as (typeof COOP_STATUS)[number]) ?? "Active",
       registered_on: existing?.registered_on ?? "",
       accounting_year:
@@ -141,13 +159,17 @@ export const CooperativeProfileForm: React.FC<CooperativeProfileFormProps> = ({
       ...values,
       tin: values.tin || undefined,
       address: values.address || undefined,
+      postal_address: values.postal_address || undefined,
       georeference: values.georeference || undefined,
       phone: values.phone || undefined,
+      sector_other: values.sector === "other" ? values.sector_other?.trim() : undefined,
     };
 
     if (isEditing && existing) {
+      // Name and registration number are fixed once the cooperative is registered.
+      const { name: _name, reg_no: _regNo, tin, ...editable } = payload;
       updateMut.mutate(
-        { id: existing.id, ...payload },
+        { id: existing.id, ...editable, ...(tinLocked ? {} : { tin }) },
         {
           onSuccess: () => {
             toast.success(t("coopProfile.toast.profileUpdated"));
@@ -169,11 +191,13 @@ export const CooperativeProfileForm: React.FC<CooperativeProfileFormProps> = ({
         reg_no: payload.reg_no,
         tin: payload.tin,
         address: payload.address,
+        postal_address: payload.postal_address,
         georeference: payload.georeference,
         region: payload.region,
         geographic_classif: payload.geographic_classif,
         phone: payload.phone,
         sector: payload.sector,
+        sector_other: payload.sector_other,
         status: payload.status,
         registered_on: payload.registered_on,
         accounting_year: payload.accounting_year,
@@ -216,8 +240,17 @@ export const CooperativeProfileForm: React.FC<CooperativeProfileFormProps> = ({
               <FormItem>
                 <FormLabel>{t("coopProfile.name")}</FormLabel>
                 <FormControl>
-                  <Input placeholder={t("coopProfile.placeholderName")} {...field} />
+                  <Input
+                    placeholder={t("coopProfile.placeholderName")}
+                    disabled={isEditing}
+                    {...field}
+                  />
                 </FormControl>
+                {isEditing && (
+                  <p className="text-xs text-muted-foreground">
+                    {t("coopProfile.coreFieldLocked")}
+                  </p>
+                )}
                 <FormMessage />
               </FormItem>
             )}
@@ -269,8 +302,17 @@ export const CooperativeProfileForm: React.FC<CooperativeProfileFormProps> = ({
                 <FormItem>
                   <FormLabel>{t("coopProfile.regNo")}</FormLabel>
                   <FormControl>
-                    <Input placeholder={t("coopProfile.placeholderRegNo")} {...field} />
+                    <Input
+                      placeholder={t("coopProfile.placeholderRegNo")}
+                      disabled={isEditing}
+                      {...field}
+                    />
                   </FormControl>
+                  {isEditing && (
+                    <p className="text-xs text-muted-foreground">
+                      {t("coopProfile.coreFieldLocked")}
+                    </p>
+                  )}
                   {regNoError && (
                     <p className="text-sm font-medium text-destructive">{regNoError}</p>
                   )}
@@ -290,8 +332,15 @@ export const CooperativeProfileForm: React.FC<CooperativeProfileFormProps> = ({
                     {isEditing ? t("coopProfile.tinOptional") : t("coopProfile.tinLabel")}
                   </FormLabel>
                   <FormControl>
-                    <Input placeholder={t("coopProfile.placeholderTin")} {...field} />
+                    <Input
+                      placeholder={t("coopProfile.placeholderTin")}
+                      disabled={tinLocked}
+                      {...field}
+                    />
                   </FormControl>
+                  {tinLocked && (
+                    <p className="text-xs text-muted-foreground">{t("coopProfile.tinLocked")}</p>
+                  )}
                   <FormMessage />
                 </FormItem>
               )}
@@ -318,10 +367,30 @@ export const CooperativeProfileForm: React.FC<CooperativeProfileFormProps> = ({
             render={({ field }) => (
               <FormItem>
                 <FormLabel>
-                  {isEditing ? t("coopProfile.addressOptional") : t("coopProfile.addressLabel")}
+                  {isEditing
+                    ? t("coopProfile.physicalAddressOptional")
+                    : t("coopProfile.physicalAddressLabel")}
                 </FormLabel>
                 <FormControl>
-                  <Textarea placeholder={t("coopProfile.placeholderAddress")} {...field} />
+                  <Textarea placeholder={t("coopProfile.placeholderPhysicalAddress")} {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="postal_address"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>
+                  {isEditing
+                    ? t("coopProfile.postalAddressOptional")
+                    : t("coopProfile.postalAddressLabel")}
+                </FormLabel>
+                <FormControl>
+                  <Input placeholder={t("coopProfile.placeholderPostalAddress")} {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -393,6 +462,22 @@ export const CooperativeProfileForm: React.FC<CooperativeProfileFormProps> = ({
               )}
             />
           </div>
+
+          {form.watch("sector") === "other" && (
+            <FormField
+              control={form.control}
+              name="sector_other"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("coopProfile.sectorOtherLabel")}</FormLabel>
+                  <FormControl>
+                    <Input placeholder={t("coopProfile.placeholderSectorOther")} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          )}
 
           <div className="grid grid-cols-2 gap-4">
             <FormField

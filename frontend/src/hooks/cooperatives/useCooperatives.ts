@@ -76,11 +76,13 @@ export interface CreateCooperativeInput {
   reg_no: string;
   tin?: string;
   address?: string;
+  postal_address?: string;
   georeference?: string;
   region: string;
   geographic_classif: string;
   phone?: string;
   sector: string;
+  sector_other?: string;
   responsible_financial?: string;
   responsible_non_financial?: string;
   status?: string;

@@ -142,6 +142,12 @@ pub async fn create_cooperative(
     {
         return Err(AppError::BadRequest("Address is required".into()));
     }
+    if non_blank(body.postal_address.as_deref()).is_none() {
+        return Err(AppError::BadRequest("Postal address is required".into()));
+    }
+    let sector = CooperativeSector::parse(&body.sector)
+        .unwrap_or_else(|| CooperativeSector::from_institution_type(&body.institution_type));
+    let sector_other = sector_other_for(Some(&sector), body.sector_other.as_deref())?;
 
     // Validate enum fields
     if !VALID_COOP_TYPES.contains(&body.institution_type.as_str()) {
@@ -322,15 +328,13 @@ pub async fn create_cooperative(
         reg_no: sea_orm::Set(Some(body.reg_no.clone())),
         tin: sea_orm::Set(body.tin.clone()),
         address: sea_orm::Set(body.address.clone()),
+        postal_address: sea_orm::Set(body.postal_address.clone()),
         georeference: sea_orm::Set(body.georeference.clone()),
         region: sea_orm::Set(EswatiniRegion::parse(&body.region)),
         geographic_classif: sea_orm::Set(UrbanRural::parse(&body.geographic_classif)),
         phone: sea_orm::Set(body.phone.clone()),
-        sector: sea_orm::Set(CooperativeSector::parse(&body.sector).or_else(|| {
-            Some(CooperativeSector::from_institution_type(
-                &body.institution_type,
-            ))
-        })),
+        sector: sea_orm::Set(Some(sector)),
+        sector_other: sea_orm::Set(sector_other),
         responsible_financial: sea_orm::Set(body.responsible_financial),
         responsible_non_financial: sea_orm::Set(body.responsible_non_financial),
         status: sea_orm::Set(CoopStatus::parse(&body.status).unwrap_or(CoopStatus::Active)),
@@ -550,6 +554,11 @@ pub async fn update_cooperative(
         .get_group_by_id(&id)
         .await
         .map_err(|e| AppError::ExternalServiceError(e.to_string()))?;
+
+    if changes_locked_field(Some(&existing.name), body.name.as_deref()) {
+        tracing::warn!(group_id = %id, user_id = %claims.sub, "Rejected cooperative name change");
+        return Err(AppError::Conflict(NAME_LOCKED.into()));
+    }
 
     let mut attrs = existing.attributes.unwrap_or_default();
     if let Some(ref desc) = body.description {
@@ -1079,6 +1088,44 @@ const VALID_COOP_STATUS: &[&str] = &["Active", "Inactive", "Suspended"];
 const VALID_ACCOUNTING_YEAR: &[&str] = &["calendar", "fiscal"];
 const VALID_REGIONS: &[&str] = &["Hhohho", "Lubombo", "Manzini", "Shiselweni"];
 
+const NAME_LOCKED: &str = "The cooperative name can no longer be changed once it is registered";
+const REG_NO_LOCKED: &str =
+    "The registration number can no longer be changed once the cooperative is registered";
+const TIN_LOCKED: &str = "The TIN can no longer be changed once it is recorded";
+
+fn non_blank(value: Option<&str>) -> Option<String> {
+    value
+        .map(str::trim)
+        .filter(|v| !v.is_empty())
+        .map(str::to_string)
+}
+
+/// A cooperative under the "Other" sector must say which sector it works in; any other
+/// sector carries no description.
+fn sector_other_for(
+    sector: Option<&CooperativeSector>,
+    description: Option<&str>,
+) -> AppResult<Option<String>> {
+    if sector != Some(&CooperativeSector::Other) {
+        return Ok(None);
+    }
+    non_blank(description)
+        .map(Some)
+        .ok_or_else(|| AppError::BadRequest("Describe the sector when 'Other' is selected".into()))
+}
+
+/// Name and registration number are fixed once the cooperative exists. Sending the
+/// current value again (as the edit form does) is not a change.
+fn changes_locked_field(current: Option<&str>, requested: Option<&str>) -> bool {
+    requested.is_some_and(|r| current.map(str::trim) != Some(r.trim()))
+}
+
+/// The TIN is fixed once recorded, but older cooperatives registered without one can
+/// still have it filled in.
+fn changes_recorded_field(current: Option<&str>, requested: Option<&str>) -> bool {
+    non_blank(current).is_some() && changes_locked_field(current, requested)
+}
+
 /// Resolves the calling apex user's apex group to a database UUID.
 /// Used for scope enforcement in cooperative profile endpoints.
 /// Returns `AppError::Forbidden` if the user has no apex group or the
@@ -1381,6 +1428,10 @@ pub async fn create_cooperative_profile(
     };
 
     let now = chrono::Utc::now();
+    let sector = CooperativeSector::parse(&body.sector)
+        .unwrap_or_else(|| CooperativeSector::from_institution_type(&body.institution_type));
+    let sector_other = sector_other_for(Some(&sector), body.sector_other.as_deref())?;
+
     let model = cooperative::ActiveModel {
         id: sea_orm::Set(Uuid::new_v4()),
         keycloak_id: sea_orm::Set(String::new()),
@@ -1394,15 +1445,13 @@ pub async fn create_cooperative_profile(
         reg_no: sea_orm::Set(Some(body.reg_no.clone())),
         tin: sea_orm::Set(body.tin.clone()),
         address: sea_orm::Set(body.address.clone()),
+        postal_address: sea_orm::Set(body.postal_address.clone()),
         georeference: sea_orm::Set(body.georeference.clone()),
         region: sea_orm::Set(EswatiniRegion::parse(&body.region)),
         geographic_classif: sea_orm::Set(UrbanRural::parse(&body.geographic_classif)),
         phone: sea_orm::Set(body.phone.clone()),
-        sector: sea_orm::Set(CooperativeSector::parse(&body.sector).or_else(|| {
-            Some(CooperativeSector::from_institution_type(
-                &body.institution_type,
-            ))
-        })),
+        sector: sea_orm::Set(Some(sector)),
+        sector_other: sea_orm::Set(sector_other),
         responsible_financial: sea_orm::Set(body.responsible_financial),
         responsible_non_financial: sea_orm::Set(body.responsible_non_financial),
         status: sea_orm::Set(CoopStatus::parse(&body.status).unwrap_or(CoopStatus::Active)),
@@ -1542,6 +1591,29 @@ pub async fn update_cooperative_profile(
 
     assert_profile_belongs_to_apex(&state, &claims, &existing).await?;
 
+    if changes_locked_field(Some(&existing.name), body.name.as_deref()) {
+        tracing::warn!(coop_id = %id, user_id = %claims.sub, "Rejected cooperative name change");
+        return Err(AppError::Conflict(NAME_LOCKED.into()));
+    }
+    if changes_locked_field(existing.reg_no.as_deref(), body.reg_no.as_deref()) {
+        tracing::warn!(coop_id = %id, user_id = %claims.sub, "Rejected registration number change");
+        return Err(AppError::Conflict(REG_NO_LOCKED.into()));
+    }
+    if changes_recorded_field(existing.tin.as_deref(), body.tin.as_deref()) {
+        tracing::warn!(coop_id = %id, user_id = %claims.sub, "Rejected TIN change");
+        return Err(AppError::Conflict(TIN_LOCKED.into()));
+    }
+
+    let sector = match body.sector.as_deref() {
+        Some(v) => CooperativeSector::parse(v),
+        None => existing.sector.clone(),
+    };
+    let sector_description = match body.sector_other.as_deref() {
+        Some(v) => Some(v),
+        None => existing.sector_other.as_deref(),
+    };
+    let sector_other = sector_other_for(sector.as_ref(), sector_description)?;
+
     if let Some(ref reg_no) = body.reg_no {
         if reg_no.trim().is_empty() {
             return Err(AppError::BadRequest("reg_no cannot be empty".into()));
@@ -1614,20 +1686,17 @@ pub async fn update_cooperative_profile(
     }
 
     let mut model: cooperative::ActiveModel = existing.into();
-    if let Some(ref v) = body.name {
-        model.name = sea_orm::Set(v.clone());
-    }
     if let Some(ref v) = body.institution_type {
         model.institution_type = sea_orm::Set(CooperativeType::parse(v));
-    }
-    if let Some(ref v) = body.reg_no {
-        model.reg_no = sea_orm::Set(Some(v.clone()));
     }
     if let Some(ref v) = body.tin {
         model.tin = sea_orm::Set(Some(v.clone()));
     }
     if let Some(ref v) = body.address {
         model.address = sea_orm::Set(Some(v.clone()));
+    }
+    if let Some(ref v) = body.postal_address {
+        model.postal_address = sea_orm::Set(Some(v.clone()));
     }
     if let Some(ref v) = body.georeference {
         model.georeference = sea_orm::Set(Some(v.clone()));
@@ -1644,6 +1713,7 @@ pub async fn update_cooperative_profile(
     if let Some(ref v) = body.sector {
         model.sector = sea_orm::Set(CooperativeSector::parse(v));
     }
+    model.sector_other = sea_orm::Set(sector_other);
     if let Some(ref v) = body.responsible_financial {
         model.responsible_financial = sea_orm::Set(Some(*v));
     }
@@ -1736,4 +1806,77 @@ pub async fn delete_cooperative_profile(
     state.cooperative_repo.delete(id).await?;
     tracing::info!(coop_id = %id, "Cooperative profile deleted");
     Ok((StatusCode::NO_CONTENT, ()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn locked_field_accepts_the_current_value_sent_again() {
+        assert!(!changes_locked_field(
+            Some("Umhlaba SACCO"),
+            Some("Umhlaba SACCO")
+        ));
+        assert!(!changes_locked_field(Some("REG-001"), Some("  REG-001 ")));
+    }
+
+    #[test]
+    fn locked_field_accepts_a_request_that_leaves_it_out() {
+        assert!(!changes_locked_field(Some("Umhlaba SACCO"), None));
+        assert!(!changes_locked_field(None, None));
+    }
+
+    #[test]
+    fn locked_field_rejects_a_new_value() {
+        assert!(changes_locked_field(
+            Some("Umhlaba SACCO"),
+            Some("Umhlaba SACCO Ltd")
+        ));
+        assert!(changes_locked_field(Some("REG-001"), Some("REG-002")));
+    }
+
+    #[test]
+    fn locked_field_rejects_setting_a_missing_value() {
+        assert!(changes_locked_field(None, Some("REG-001")));
+    }
+
+    #[test]
+    fn recorded_tin_cannot_change() {
+        assert!(changes_recorded_field(Some("1234567"), Some("7654321")));
+        assert!(changes_recorded_field(Some("1234567"), Some("")));
+    }
+
+    #[test]
+    fn recorded_tin_accepts_the_same_value_or_none() {
+        assert!(!changes_recorded_field(Some("1234567"), Some(" 1234567 ")));
+        assert!(!changes_recorded_field(Some("1234567"), None));
+    }
+
+    #[test]
+    fn missing_tin_can_be_filled_in() {
+        assert!(!changes_recorded_field(None, Some("1234567")));
+        assert!(!changes_recorded_field(Some("  "), Some("1234567")));
+    }
+
+    #[test]
+    fn other_sector_requires_a_description() {
+        let result = sector_other_for(Some(&CooperativeSector::Other), Some("   "));
+        assert!(matches!(result, Err(AppError::BadRequest(_))));
+        let result = sector_other_for(Some(&CooperativeSector::Other), None);
+        assert!(matches!(result, Err(AppError::BadRequest(_))));
+    }
+
+    #[test]
+    fn other_sector_keeps_the_trimmed_description() {
+        let result = sector_other_for(Some(&CooperativeSector::Other), Some(" Fishing "));
+        assert_eq!(result.ok().flatten().as_deref(), Some("Fishing"));
+    }
+
+    #[test]
+    fn listed_sector_drops_any_description() {
+        let result = sector_other_for(Some(&CooperativeSector::Housing), Some("Fishing"));
+        assert_eq!(result.ok().flatten(), None);
+        assert_eq!(sector_other_for(None, Some("Fishing")).ok().flatten(), None);
+    }
 }
