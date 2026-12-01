@@ -4726,7 +4726,13 @@
     "placeholderPostalAddress": "P.O. Box, lidolobha, ikhodi yeposi",
     "sectorOtherLabel": "Ngumuphi umkhakha?",
     "placeholderSectorOther": "sib. Kudoba",
-    "tinLocked": "Ngeke kushintjwe nangabe sekubhalisiwe."
+    "tinLocked": "Ngeke kushintjwe nangabe sekubhalisiwe.",
+    "confirmCore": {
+      "title": "Hlola leti tincenye",
+      "description": "Libito, inombolo yekubhalisa ne-TIN ngeke kushintjwe nangabe i-cooperative seyakhiwe. Qiniseka kutsi kulungile ngaphambi kwekuchubeka.",
+      "back": "Buyela uhlele",
+      "confirm": "Qinisekisa wakhe"
+    }
   },
   "errorBoundary": {
     "title": "Kukhona okungahambanga kahle kulesi sigaba.",

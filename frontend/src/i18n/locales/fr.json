@@ -4729,7 +4729,13 @@
     "placeholderPostalAddress": "Boîte postale, ville, code postal",
     "sectorOtherLabel": "Quel secteur ?",
     "placeholderSectorOther": "ex. Pêche",
-    "tinLocked": "Ne peut plus être modifié une fois enregistré."
+    "tinLocked": "Ne peut plus être modifié une fois enregistré.",
+    "confirmCore": {
+      "title": "Vérifiez ces informations",
+      "description": "Le nom, le numéro d'enregistrement et le NIF ne pourront plus être modifiés après la création de la coopérative. Vérifiez qu'ils sont corrects avant de continuer.",
+      "back": "Revenir et modifier",
+      "confirm": "Confirmer et créer"
+    }
   },
   "errorBoundary": {
     "title": "Quelque chose s'est mal passé dans cette étape.",

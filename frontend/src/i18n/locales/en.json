@@ -4730,7 +4730,13 @@
     "placeholderPostalAddress": "P.O. Box, town, postal code",
     "sectorOtherLabel": "Which sector?",
     "placeholderSectorOther": "e.g. Fishing",
-    "tinLocked": "Fixed once recorded."
+    "tinLocked": "Fixed once recorded.",
+    "confirmCore": {
+      "title": "Check these details",
+      "description": "The name, registration number and TIN cannot be changed after the cooperative is created. Make sure they are correct before you continue.",
+      "back": "Go back and edit",
+      "confirm": "Confirm and create"
+    }
   },
   "errorBoundary": {
     "title": "Something went wrong in this step.",

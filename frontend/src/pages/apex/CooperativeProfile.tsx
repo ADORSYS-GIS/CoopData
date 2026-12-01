@@ -37,6 +37,7 @@ import {
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
 import { MambuBranchField } from "@/components/mambu/MambuBranchField";
+import { CoreFieldsConfirmDialog } from "@/components/cooperatives/CoreFieldsConfirmDialog";
 import {
   COOP_TYPES,
   SECTOR_OPTIONS,
@@ -129,6 +130,9 @@ export const CooperativeProfileForm: React.FC<CooperativeProfileFormProps> = ({
   const tinLocked = isEditing && !!existing?.tin?.trim();
 
   const [regNoError, setRegNoError] = useState<string | null>(null);
+  // Name, registration number and TIN can't change once the cooperative exists, so the
+  // apex confirms them before it is created.
+  const [pendingCreate, setPendingCreate] = useState<CreateCooperativeInput | null>(null);
 
   const form = useForm<ProfileFormValues, unknown, ProfileFormValues>({
     resolver: zodResolver(isEditing ? profileSchema : registerSchema),
@@ -203,6 +207,14 @@ export const CooperativeProfileForm: React.FC<CooperativeProfileFormProps> = ({
         accounting_year: payload.accounting_year,
         mambu_branch_id: mambu_branch_id?.trim() || undefined,
       };
+      setPendingCreate(createPayload);
+    }
+  };
+
+  const confirmCreate = () => {
+    const createPayload = pendingCreate;
+    setPendingCreate(null);
+    if (createPayload) {
       createMut.mutate(createPayload, {
         onSuccess: () => {
           toast.success(t("coopProfile.toast.createdSuccessfully"));
@@ -625,6 +637,12 @@ export const CooperativeProfileForm: React.FC<CooperativeProfileFormProps> = ({
           </div>
         </form>
       </Form>
+
+      <CoreFieldsConfirmDialog
+        fields={pendingCreate}
+        onConfirm={confirmCreate}
+        onCancel={() => setPendingCreate(null)}
+      />
     </Card>
   );
 };

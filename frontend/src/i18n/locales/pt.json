@@ -3965,7 +3965,13 @@
     "placeholderPostalAddress": "Caixa postal, localidade, código postal",
     "sectorOtherLabel": "Qual setor?",
     "placeholderSectorOther": "ex. Pesca",
-    "tinLocked": "Não pode ser alterado depois de registado."
+    "tinLocked": "Não pode ser alterado depois de registado.",
+    "confirmCore": {
+      "title": "Verifique estes dados",
+      "description": "O nome, o número de registo e o NIF não podem ser alterados depois de a cooperativa ser criada. Confirme que estão corretos antes de continuar.",
+      "back": "Voltar e editar",
+      "confirm": "Confirmar e criar"
+    }
   },
   "errorBoundary": {
     "title": "Algo correu mal neste passo.",
