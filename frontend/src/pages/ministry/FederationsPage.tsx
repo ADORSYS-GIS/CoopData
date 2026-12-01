@@ -51,6 +51,7 @@ import {
 import type { components } from "@/openapi-client/api";
 
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
@@ -362,6 +363,8 @@ export const FederationsPage: React.FC = () => {
   );
 
   const federationsList = (federations as Federation[]) ?? [];
+  // The system serves a single federation.
+  const federationLimitReached = federationsList.length >= 1;
 
   const columns = useMemo(() => {
     return createColumns(
@@ -514,9 +517,25 @@ export const FederationsPage: React.FC = () => {
           title={t("federationsPage.directoryTitle")}
           subtitle={t("federationsPage.directorySubtitle")}
           action={
-            <Button size="sm" onClick={() => setIsCreateOpen(true)}>
-              <Plus className="size-4" /> {t("federationsPage.registerFedBtn")}
-            </Button>
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  {/* A disabled button gets no hover events, so the wrapper carries the tooltip. */}
+                  <span tabIndex={federationLimitReached ? 0 : -1} className="inline-flex">
+                    <Button
+                      size="sm"
+                      onClick={() => setIsCreateOpen(true)}
+                      disabled={isLoading || federationLimitReached}
+                    >
+                      <Plus className="size-4" /> {t("federationsPage.registerFedBtn")}
+                    </Button>
+                  </span>
+                </TooltipTrigger>
+                {federationLimitReached && (
+                  <TooltipContent>{t("federationsPage.singleFederationOnly")}</TooltipContent>
+                )}
+              </Tooltip>
+            </TooltipProvider>
           }
         >
           {/* Search */}

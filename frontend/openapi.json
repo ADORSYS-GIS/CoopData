@@ -7448,6 +7448,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "A federation already exists: only one is allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }

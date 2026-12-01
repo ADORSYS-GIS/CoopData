@@ -3583,7 +3583,8 @@
     "toastDeleteFailed": "Kwehlulekile kususa ifederesheni",
     "errorDuplicateFederation": "Ifederesheni lenalelibito nome lomdvwendvwe seyikhona. Sicela usebentise libito nome umdvwendvwe lohlukile.",
     "errorGenericCreate": "Kubhalisa akukwatiwanga kuchutjwa. Sicela uzame futsi nome utsindzele kulusito nangabe inkinga icholelela.",
-    "pageOf": "Ikhasi {{page}} ya {{total}}"
+    "pageOf": "Ikhasi {{page}} ya {{total}}",
+    "singleFederationOnly": "Kuvunyelwe i-federation yinye kuphela, futsi seyikhona."
   },
   "memberList": {
     "tableHeaders": {

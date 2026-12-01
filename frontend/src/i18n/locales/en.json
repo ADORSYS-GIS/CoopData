@@ -3587,7 +3587,8 @@
     "toastDeleteFailed": "Failed to delete federation",
     "errorDuplicateFederation": "A federation with this name or domain already exists. Please use a different name or domain.",
     "errorGenericCreate": "Registration could not be completed. Please try again or contact support if the issue persists.",
-    "pageOf": "Page {{page}} of {{total}}"
+    "pageOf": "Page {{page}} of {{total}}",
+    "singleFederationOnly": "Only one federation is allowed, and one already exists."
   },
   "memberList": {
     "tableHeaders": {

@@ -1,5 +1,6 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 
 import { zar } from "@/components/analytics/national/ledgerMetrics";
@@ -34,18 +35,20 @@ vi.mock("@/hooks/auth/useVerifyIdentity", () => ({
 }));
 
 const idleMutation = { mutate: vi.fn(), isPending: false };
+const oneFederation = [
+  {
+    id: "f1",
+    name: "Federation One",
+    enabled: true,
+    domains: [],
+    apex_count: 1,
+    cooperative_count: 5,
+  },
+];
+const federations = vi.fn(() => oneFederation);
 vi.mock("@/hooks/federations/useFederations", () => ({
   useFederations: () => ({
-    data: [
-      {
-        id: "f1",
-        name: "Federation One",
-        enabled: true,
-        domains: [],
-        apex_count: 1,
-        cooperative_count: 5,
-      },
-    ],
+    data: federations(),
     isLoading: false,
     error: null,
     refetch: vi.fn(),
@@ -147,5 +150,48 @@ describe("FederationsPage stat cards", () => {
 
     expect(membersCard()).toHaveTextContent("...");
     expect(portfolioCard()).toHaveTextContent("...");
+  });
+});
+
+describe("FederationsPage register button", () => {
+  const registerButton = () =>
+    screen.getByRole("button", { name: /federationsPage.registerFedBtn/ });
+
+  beforeEach(() => {
+    nfStatistics.mockReturnValue({ data: { membership: { total: 0 } }, isLoading: false });
+    monthlyTrend.mockReturnValue({ data: { months: [] }, isLoading: false });
+    periodOptions.mockReturnValue([]);
+    // The tooltip positions itself with a ResizeObserver it constructs with `new`.
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("is disabled once a federation exists and explains why on hover", async () => {
+    federations.mockReturnValue(oneFederation);
+    render(<FederationsPage />);
+
+    expect(registerButton()).toBeDisabled();
+    await userEvent.hover(registerButton().parentElement as HTMLElement);
+
+    expect(
+      (await screen.findAllByText("federationsPage.singleFederationOnly")).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("stays available while no federation exists", () => {
+    federations.mockReturnValue([]);
+    render(<FederationsPage />);
+
+    expect(registerButton()).toBeEnabled();
   });
 });

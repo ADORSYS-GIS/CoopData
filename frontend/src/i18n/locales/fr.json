@@ -3586,7 +3586,8 @@
     "toastDeleteFailed": "Échec de la suppression de la fédération",
     "errorDuplicateFederation": "Une fédération portant ce nom existe déjà.",
     "errorGenericCreate": "Impossible de créer la fédération.",
-    "pageOf": "Page {current} sur {total}"
+    "pageOf": "Page {current} sur {total}",
+    "singleFederationOnly": "Une seule fédération est autorisée, et elle existe déjà."
   },
   "memberList": {
     "tableHeaders": {

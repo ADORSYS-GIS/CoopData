@@ -4346,7 +4346,8 @@
     "toastDeleteFailed": "Failed to delete federation",
     "errorDuplicateFederation": "Já existe uma federação com este nome.",
     "errorGenericCreate": "Não foi possível criar a federação.",
-    "pageOf": "Página {current} de {total}"
+    "pageOf": "Página {current} de {total}",
+    "singleFederationOnly": "Só é permitida uma federação, e já existe uma."
   },
   "memberList": {
     "tableHeaders": {
