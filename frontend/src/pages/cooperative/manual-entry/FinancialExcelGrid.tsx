@@ -296,6 +296,7 @@ export function FinancialExcelGrid({
 }: FinancialExcelGridProps) {
   const { t } = useTranslation();
   const [helpField, setHelpField] = useState<{ title: string; desc: string } | null>(null);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
 
   const monthSequence: MonthCol[] = useMemo(() => {
     const allMonths: MonthCol[] = [
@@ -442,6 +443,12 @@ export function FinancialExcelGrid({
                         : fmt(value)
                       : fmt(value);
 
+                    const cellKey = `${row.code}-${m.num}`;
+                    const draft = drafts[cellKey];
+                    const draftIsCurrent =
+                      draft !== undefined && (draft === "" ? value === 0 : Number(draft) === value);
+                    const inputValue = draftIsCurrent ? draft : value === 0 ? "" : String(value);
+
                     return (
                       <td
                         key={m.num}
@@ -464,9 +471,18 @@ export function FinancialExcelGrid({
                         ) : row.code ? (
                           <input
                             type="number"
-                            value={value === 0 ? "" : value}
-                            onChange={(e) => onChange(row.code!, m.num, Number(e.target.value))}
-                            placeholder="0"
+                            value={inputValue}
+                            onChange={(e) => {
+                              const raw = e.target.value;
+                              setDrafts((prev) => ({ ...prev, [cellKey]: raw }));
+                              onChange(row.code!, m.num, raw === "" ? 0 : Number(raw));
+                            }}
+                            onBlur={() =>
+                              setDrafts((prev) =>
+                                prev[cellKey] === "" ? prev : { ...prev, [cellKey]: String(value) },
+                              )
+                            }
+                            placeholder=""
                             className="w-full bg-transparent text-right outline-none border-none focus:bg-primary/10 focus:ring-1 focus:ring-primary rounded px-2 py-1 font-mono text-sm text-foreground placeholder-muted-foreground/30 min-h-[28px]"
                           />
                         ) : null}
