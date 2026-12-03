@@ -3583,7 +3583,8 @@
     "toastDeleteFailed": "Kwehlulekile kususa ifederesheni",
     "errorDuplicateFederation": "Ifederesheni lenalelibito nome lomdvwendvwe seyikhona. Sicela usebentise libito nome umdvwendvwe lohlukile.",
     "errorGenericCreate": "Kubhalisa akukwatiwanga kuchutjwa. Sicela uzame futsi nome utsindzele kulusito nangabe inkinga icholelela.",
-    "pageOf": "Ikhasi {{page}} ya {{total}}"
+    "pageOf": "Ikhasi {{page}} ya {{total}}",
+    "singleFederationOnly": "Kuvunyelwe i-federation yinye kuphela, futsi seyikhona."
   },
   "memberList": {
     "tableHeaders": {
@@ -4456,7 +4457,9 @@
     "quickActions": "Tento Ezisheshayo",
     "quickActionsSub": "Phatsa lelikhopharethi",
     "manageMembers": "Phatsa Emalunga",
-    "editProfile": "Lungisa Iphrofayili"
+    "editProfile": "Lungisa Iphrofayili",
+    "physicalAddress": "Ikheli lendzawo",
+    "postalAddress": "Ikheli leposi"
   },
   "coopProfilePage": {
     "title": "Lungisa Iphrofayili Yekhopharethi",
@@ -4710,7 +4713,26 @@
       "sectorRequired": "Isekta iyadingeka",
       "typeSectorMismatch": "Isekta kufanele ifane nemhlobo wesikhungo",
       "registeredOnRequired": "Lusuku lokubhaliswa luyadingeka",
-      "regNoInUse": "Le nombolo yokubhaliswa isivele isetjentiswa."
+      "regNoInUse": "Le nombolo yokubhaliswa isivele isetjentiswa.",
+      "postalAddressRequired": "Ikheli leposi liyadzingeka",
+      "sectorOtherRequired": "Chaza umkhakha",
+      "sectorOtherMax": "Sebentisa tinhlavu letingetulu kwa-100"
+    },
+    "coreFieldLocked": "Ngeke kushintjwe nangabe i-cooperative seyibhalisiwe.",
+    "physicalAddressLabel": "Ikheli lendzawo",
+    "physicalAddressOptional": "Ikheli lendzawo (akudingeki)",
+    "placeholderPhysicalAddress": "Sitandi nobe umgwaco, lidolobha",
+    "postalAddressLabel": "Ikheli leposi",
+    "postalAddressOptional": "Ikheli leposi (akudingeki)",
+    "placeholderPostalAddress": "P.O. Box, lidolobha, ikhodi yeposi",
+    "sectorOtherLabel": "Ngumuphi umkhakha?",
+    "placeholderSectorOther": "sib. Kudoba",
+    "tinLocked": "Ngeke kushintjwe nangabe sekubhalisiwe.",
+    "confirmCore": {
+      "title": "Hlola leti tincenye",
+      "description": "Libito, inombolo yekubhalisa ne-TIN ngeke kushintjwe nangabe i-cooperative seyakhiwe. Qiniseka kutsi kulungile ngaphambi kwekuchubeka.",
+      "back": "Buyela uhlele",
+      "confirm": "Qinisekisa wakhe"
     }
   },
   "errorBoundary": {

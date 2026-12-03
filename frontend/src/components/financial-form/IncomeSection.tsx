@@ -1,6 +1,7 @@
 import type { FinancialIncome, OtherIncome } from "@/lib/financial-data";
 import { DollarSign, Calculator } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { MoneyInput } from "./MoneyInput";
 
 interface IncomeSectionProps {
   financialIncome: FinancialIncome;
@@ -22,15 +23,6 @@ export function IncomeSection({
   const { t } = useTranslation();
   const formatNumber = (n: number) => n.toLocaleString();
 
-  const handleNumberInput = (
-    section: "financialIncome" | "otherIncome",
-    field: string,
-    value: string,
-  ) => {
-    const numValue = parseFloat(value.replace(/,/g, "")) || 0;
-    onChange(section, field, numValue);
-  };
-
   return (
     <div className="space-y-6">
       {/* Financial Income */}
@@ -48,14 +40,10 @@ export function IncomeSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(financialIncome.interestIncomeLoans)}
-                onChange={(e) =>
-                  handleNumberInput("financialIncome", "interestIncomeLoans", e.target.value)
-                }
+              <MoneyInput
+                value={financialIncome.interestIncomeLoans}
+                onChange={(value) => onChange("financialIncome", "interestIncomeLoans", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -65,14 +53,10 @@ export function IncomeSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(financialIncome.feesCommissionsIncome)}
-                onChange={(e) =>
-                  handleNumberInput("financialIncome", "feesCommissionsIncome", e.target.value)
-                }
+              <MoneyInput
+                value={financialIncome.feesCommissionsIncome}
+                onChange={(value) => onChange("financialIncome", "feesCommissionsIncome", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -101,14 +85,10 @@ export function IncomeSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(otherIncome.otherOperatingIncome)}
-                onChange={(e) =>
-                  handleNumberInput("otherIncome", "otherOperatingIncome", e.target.value)
-                }
+              <MoneyInput
+                value={otherIncome.otherOperatingIncome}
+                onChange={(value) => onChange("otherIncome", "otherOperatingIncome", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>

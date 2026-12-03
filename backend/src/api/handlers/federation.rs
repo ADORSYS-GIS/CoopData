@@ -23,6 +23,8 @@ use crate::error::{AppError, AppResult};
 use crate::services::VerificationTokenService;
 use crate::AppState;
 
+const FEDERATION_LIMIT: &str = "Only one federation is allowed, and a federation already exists";
+
 #[utoipa::path(
     post,
     path = "/api/v1/ministry/federations",
@@ -30,7 +32,8 @@ use crate::AppState;
     responses(
         (status = 201, description = "Federation created", body = FederationResponse),
         (status = 400, description = "Invalid input", body = ErrorResponse),
-        (status = 403, description = "Forbidden - ministry role required", body = ErrorResponse)
+        (status = 403, description = "Forbidden - ministry role required", body = ErrorResponse),
+        (status = 409, description = "A federation already exists: only one is allowed", body = ErrorResponse)
     ),
     tag = "Ministry"
 )]
@@ -56,6 +59,21 @@ pub async fn create_federation(
                 "Domain cannot be empty or whitespace-only".into(),
             ));
         }
+    }
+
+    // The system serves a single federation.
+    let existing = state
+        .keycloak
+        .get_organizations()
+        .await
+        .map_err(|e| AppError::ExternalServiceError(e.to_string()))?;
+    if !existing.is_empty() {
+        tracing::warn!(
+            user_id = %claims.sub,
+            existing = existing.len(),
+            "Rejected federation creation: a federation already exists"
+        );
+        return Err(AppError::Conflict(FEDERATION_LIMIT.into()));
     }
 
     // Keycloak uses the org name as an alias — spaces and special chars are not allowed.

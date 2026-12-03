@@ -20,6 +20,17 @@ ignore = [
   # RUSTSEC-2026-0429: ZipArchive::extract aborts on a symlink entry with a large declared size; same
   # reasoning as above (zip 8.6 only via docx-rs, which never calls extract).
   "RUSTSEC-2026-0429",
+  # RUSTSEC-2026-0545 (AES entries not authenticated) needs the zip `aes-crypto` feature, which docx-rs
+  # does not enable (features = ["deflate"] only). RUSTSEC-2026-0546 (ZipArchive::extract path traversal)
+  # and RUSTSEC-2026-0548 (ZipStreamReader::extract header names) only affect extracting to disk, which
+  # neither docx-rs nor this codebase does. Remove once docx-rs uses zip >= 9.
+  "RUSTSEC-2026-0545",
+  "RUSTSEC-2026-0546",
+  "RUSTSEC-2026-0548",
+  # RUSTSEC-2026-0547: legacy Shrink/Reduce/Implode decoders preallocate the declared uncompressed size.
+  # Reachable when reading an uploaded .docx (authenticated users only), so a crafted file could cause a
+  # memory spike; accepted as low risk until docx-rs releases a version on zip >= 9. Follow up on that.
+  "RUSTSEC-2026-0547",
   # RUSTSEC-2026-0459: libsqlite3-sys 0.30.1 is only an unused optional lockfile entry of the sqlx family
   # (cargo tree -i libsqlite3-sys finds nothing); it is not compiled or linked. The fix (>= 0.39) needs a
   # newer sqlx. Remove once sqlx is upgraded.

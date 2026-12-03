@@ -3695,7 +3695,9 @@
     "quickActions": "Ações Rápidas",
     "quickActionsSub": "Gerir esta cooperativa",
     "manageMembers": "Gerir Membros",
-    "editProfile": "Editar Perfil"
+    "editProfile": "Editar Perfil",
+    "physicalAddress": "Morada física",
+    "postalAddress": "Endereço postal"
   },
   "coopProfilePage": {
     "title": "Editar Perfil da Cooperativa",
@@ -3949,7 +3951,26 @@
       "sectorRequired": "O setor é obrigatório",
       "typeSectorMismatch": "O setor deve corresponder ao tipo de instituição",
       "registeredOnRequired": "A data de registo é obrigatória",
-      "regNoInUse": "Este número de registo já está em utilização."
+      "regNoInUse": "Este número de registo já está em utilização.",
+      "postalAddressRequired": "O endereço postal é obrigatório",
+      "sectorOtherRequired": "Indique o setor",
+      "sectorOtherMax": "Use no máximo 100 caracteres"
+    },
+    "coreFieldLocked": "Não pode ser alterado depois de a cooperativa ser registada.",
+    "physicalAddressLabel": "Morada física",
+    "physicalAddressOptional": "Morada física (opcional)",
+    "placeholderPhysicalAddress": "Lote ou rua, localidade",
+    "postalAddressLabel": "Endereço postal",
+    "postalAddressOptional": "Endereço postal (opcional)",
+    "placeholderPostalAddress": "Caixa postal, localidade, código postal",
+    "sectorOtherLabel": "Qual setor?",
+    "placeholderSectorOther": "ex. Pesca",
+    "tinLocked": "Não pode ser alterado depois de registado.",
+    "confirmCore": {
+      "title": "Verifique estes dados",
+      "description": "O nome, o número de registo e o NIF não podem ser alterados depois de a cooperativa ser criada. Confirme que estão corretos antes de continuar.",
+      "back": "Voltar e editar",
+      "confirm": "Confirmar e criar"
     }
   },
   "errorBoundary": {
@@ -4325,7 +4346,8 @@
     "toastDeleteFailed": "Failed to delete federation",
     "errorDuplicateFederation": "Já existe uma federação com este nome.",
     "errorGenericCreate": "Não foi possível criar a federação.",
-    "pageOf": "Página {current} de {total}"
+    "pageOf": "Página {current} de {total}",
+    "singleFederationOnly": "Só é permitida uma federação, e já existe uma."
   },
   "memberList": {
     "tableHeaders": {

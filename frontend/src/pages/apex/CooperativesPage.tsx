@@ -345,7 +345,7 @@ export const CooperativesPage: React.FC = () => {
       </div>
 
       {isCreateOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-start justify-center p-4 overflow-y-auto">
           <div
             onClick={() => setIsCreateOpen(false)}
             className="absolute inset-0 bg-background/60 backdrop-blur-sm"

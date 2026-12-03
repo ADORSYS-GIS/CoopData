@@ -429,7 +429,7 @@
           {
             "name": "reporting_year",
             "in": "query",
-            "description": "Filter analytics to a specific reporting year (e.g. 2026).\nWhen omitted, uses the most recent approved submission per cooperative.",
+            "description": "Filter analytics to a specific reporting year (e.g. 2026).\nWhen omitted, uses each cooperative's most recent complete year.",
             "required": false,
             "schema": {
               "type": "integer",
@@ -450,7 +450,7 @@
           {
             "name": "period_value",
             "in": "query",
-            "description": "Filter analytics to a specific period value (e.g. Q1, 08, H1).",
+            "description": "Ignored: analytics show complete years only, never a single period.",
             "required": false,
             "schema": {
               "type": "string",
@@ -612,7 +612,7 @@
           "Analytics"
         ],
         "summary": "GET /api/v1/analytics/period-series",
-        "description": "Statement totals per period of one frequency, ending at the chosen period,\nso charts follow the frequency filter (yearly stays yearly, quarterly stays\nquarterly). Only approved submissions count.",
+        "description": "Statement totals per period of one frequency, ending at the chosen period,\nso charts follow the frequency filter (yearly stays yearly, quarterly stays\nquarterly). Only complete years count: a yearly series combines the periods\nof a year reported by quarters, halves or months, and a quarterly (or other)\nseries only shows the periods of complete years.",
         "operationId": "get_period_series",
         "parameters": [
           {
@@ -1523,6 +1523,176 @@
         }
       }
     },
+    "/api/v1/apex/cooperatives/{id}/mambu-auto-sync": {
+      "put": {
+        "tags": [
+          "Mambu"
+        ],
+        "operationId": "apex_set_mambu_auto_sync",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Cooperative id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetMambuAutoSyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Setting saved"
+          },
+          "404": {
+            "description": "Cooperative not found or not linked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apex/cooperatives/{id}/mambu-link": {
+      "get": {
+        "tags": [
+          "Mambu"
+        ],
+        "operationId": "apex_get_mambu_link",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Cooperative id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Mambu branch of the cooperative",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MambuCooperativeLinkResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Mambu"
+        ],
+        "operationId": "apex_set_mambu_link",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Cooperative id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetMambuBranchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Link saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MambuCooperativeLinkResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Cooperative or branch not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Branch already linked",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Mambu"
+        ],
+        "operationId": "apex_clear_mambu_link",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Cooperative id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Link removed"
+          },
+          "409": {
+            "description": "Already synced, the link is fixed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/apex/cooperatives/{id}/members": {
       "get": {
         "tags": [
@@ -1679,6 +1849,569 @@
           },
           "409": {
             "description": "The report is not ready in this language"
+          }
+        }
+      }
+    },
+    "/api/v1/apex/mambu/account-mappings": {
+      "get": {
+        "tags": [
+          "Mambu"
+        ],
+        "operationId": "list_account_mappings",
+        "responses": {
+          "200": {
+            "description": "Ledger mappings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MambuAccountMappingResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Mambu"
+        ],
+        "operationId": "upsert_account_mapping",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertMambuAccountMappingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Mapping saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MambuAccountMappingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid mapping",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apex/mambu/account-mappings/{code}": {
+      "delete": {
+        "tags": [
+          "Mambu"
+        ],
+        "operationId": "delete_account_mapping",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "description": "Mambu ledger code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Mapping removed"
+          }
+        }
+      }
+    },
+    "/api/v1/apex/mambu/branches": {
+      "get": {
+        "tags": [
+          "Mambu"
+        ],
+        "operationId": "apex_search_mambu_branches",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Mambu branch ID or part of the SACCO name (at least 3 letters)",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cooperative_id",
+            "in": "query",
+            "description": "Cooperative the branch is meant for. Lets its current link show as available.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Free Mambu branches matching the text, at most 8",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MambuBranchPreviewResponse"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Text too short or Mambu not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apex/mambu/branches/{branch_id}": {
+      "get": {
+        "tags": [
+          "Mambu"
+        ],
+        "operationId": "apex_preview_mambu_branch",
+        "parameters": [
+          {
+            "name": "branch_id",
+            "in": "path",
+            "description": "Mambu branch ID",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cooperative_id",
+            "in": "query",
+            "description": "Cooperative the branch is meant for. Lets an existing link show as available.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "nullable": true
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Branch found. Name is empty when it is linked elsewhere",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MambuBranchPreviewResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such branch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apex/mambu/coop-accounts": {
+      "get": {
+        "tags": [
+          "Mambu"
+        ],
+        "operationId": "list_coop_accounts",
+        "responses": {
+          "200": {
+            "description": "CoopData chart of accounts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CoopAccountOption"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apex/mambu/cooperatives": {
+      "get": {
+        "tags": [
+          "Mambu"
+        ],
+        "operationId": "apex_list_mambu_cooperatives",
+        "responses": {
+          "200": {
+            "description": "The apex's cooperatives with their Mambu link and latest sync",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MambuApexCooperativeResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apex/mambu/gl-accounts": {
+      "get": {
+        "tags": [
+          "Mambu"
+        ],
+        "operationId": "list_mambu_gl_accounts",
+        "responses": {
+          "200": {
+            "description": "Mambu ledger accounts with their current mapping",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MambuGlAccountResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apex/mambu/product-mappings": {
+      "get": {
+        "tags": [
+          "Mambu"
+        ],
+        "operationId": "list_product_mappings",
+        "responses": {
+          "200": {
+            "description": "Product mappings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MambuProductMappingResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Mambu"
+        ],
+        "operationId": "upsert_product_mapping",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertMambuProductMappingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Mapping saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MambuProductMappingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid mapping",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apex/mambu/product-mappings/{kind}/{id}": {
+      "delete": {
+        "tags": [
+          "Mambu"
+        ],
+        "operationId": "delete_product_mapping",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "description": "deposit or loan",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Mambu product id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Mapping removed"
+          }
+        }
+      }
+    },
+    "/api/v1/apex/mambu/products": {
+      "get": {
+        "tags": [
+          "Mambu"
+        ],
+        "operationId": "list_mambu_products",
+        "responses": {
+          "200": {
+            "description": "Mambu deposit and loan products with their mapping",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MambuProductResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apex/mambu/status": {
+      "get": {
+        "tags": [
+          "Mambu"
+        ],
+        "operationId": "apex_mambu_status",
+        "responses": {
+          "200": {
+            "description": "Whether the Mambu integration is configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MambuStatusResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apex/mambu/syncs": {
+      "get": {
+        "tags": [
+          "Mambu"
+        ],
+        "operationId": "apex_list_mambu_syncs",
+        "responses": {
+          "200": {
+            "description": "Recent syncs of the apex's cooperatives",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MambuSyncRunResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Mambu"
+        ],
+        "operationId": "apex_start_mambu_sync",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartMambuSyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Sync of the whole year started. Results are drafts at the apex",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MambuSyncRunResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request, nothing linked, or Mambu not configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Syncs are running or the cooldown is active",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apex/mambu/syncs/{id}": {
+      "get": {
+        "tags": [
+          "Mambu"
+        ],
+        "operationId": "apex_get_mambu_sync",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Sync run id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Results of the apex's cooperatives in this run",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MambuSyncDetailResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Run not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/apex/mambu/syncs/{id}/cancel": {
+      "post": {
+        "tags": [
+          "Mambu"
+        ],
+        "operationId": "apex_cancel_mambu_sync",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Sync run id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The apex's cooperatives of this run that were stopped",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MambuCancelResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Run not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Nothing of this run is running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -4156,9 +4889,20 @@
           {
             "name": "include_prior_year",
             "in": "query",
+            "description": "Also return the KPIs of the previous complete year (only for a complete year).",
             "required": false,
             "schema": {
               "type": "boolean",
+              "nullable": true
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "description": "\"year\": the KPIs of the complete year this submission belongs to (a year\nreported by periods is combined). Default: this submission's own period.",
+            "required": false,
+            "schema": {
+              "type": "string",
               "nullable": true
             }
           }
@@ -4203,9 +4947,20 @@
           {
             "name": "include_prior_year",
             "in": "query",
+            "description": "Also return the KPIs of the previous complete year (only for a complete year).",
             "required": false,
             "schema": {
               "type": "boolean",
+              "nullable": true
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "description": "\"year\": the KPIs of the complete year this submission belongs to (a year\nreported by periods is combined). Default: this submission's own period.",
+            "required": false,
+            "schema": {
+              "type": "string",
               "nullable": true
             }
           }
@@ -4226,6 +4981,9 @@
           },
           "404": {
             "description": "Submission or financial statement not found"
+          },
+          "409": {
+            "description": "scope=year and the year is not complete yet"
           }
         }
       }
@@ -4747,6 +5505,9 @@
           },
           "404": {
             "description": "Not found"
+          },
+          "409": {
+            "description": "The submission's year is not complete yet"
           }
         }
       }
@@ -6687,6 +7448,16 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "A federation already exists: only one is allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -7531,6 +8302,16 @@
             "schema": {
               "type": "string",
               "format": "uuid",
+              "nullable": true
+            }
+          },
+          {
+            "name": "institution_type",
+            "in": "query",
+            "description": "Count only cooperatives of this type (`sacco` or `multipurpose`);\ncooperatives with no type are left out. Omitted counts every cooperative.",
+            "required": false,
+            "schema": {
+              "type": "string",
               "nullable": true
             }
           }
@@ -8523,739 +9304,6 @@
           },
           "502": {
             "description": "Keycloak error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/apex/cooperatives/{id}/mambu-auto-sync": {
-      "put": {
-        "tags": [
-          "Mambu"
-        ],
-        "operationId": "apex_set_mambu_auto_sync",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "Cooperative id",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SetMambuAutoSyncRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "Setting saved"
-          },
-          "404": {
-            "description": "Cooperative not found or not linked",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/apex/cooperatives/{id}/mambu-link": {
-      "get": {
-        "tags": [
-          "Mambu"
-        ],
-        "operationId": "apex_get_mambu_link",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "Cooperative id",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Mambu branch of the cooperative",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MambuCooperativeLinkResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "Mambu"
-        ],
-        "operationId": "apex_set_mambu_link",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "Cooperative id",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SetMambuBranchRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Link saved",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MambuCooperativeLinkResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Cooperative or branch not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Branch already linked",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Mambu"
-        ],
-        "operationId": "apex_clear_mambu_link",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "Cooperative id",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Link removed"
-          },
-          "409": {
-            "description": "Already synced, the link is fixed",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/apex/mambu/account-mappings": {
-      "get": {
-        "tags": [
-          "Mambu"
-        ],
-        "operationId": "list_account_mappings",
-        "responses": {
-          "200": {
-            "description": "Ledger mappings",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/MambuAccountMappingResponse"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "Mambu"
-        ],
-        "operationId": "upsert_account_mapping",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpsertMambuAccountMappingRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Mapping saved",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MambuAccountMappingResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid mapping",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/apex/mambu/account-mappings/{code}": {
-      "delete": {
-        "tags": [
-          "Mambu"
-        ],
-        "operationId": "delete_account_mapping",
-        "parameters": [
-          {
-            "name": "code",
-            "in": "path",
-            "description": "Mambu ledger code",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Mapping removed"
-          }
-        }
-      }
-    },
-    "/api/v1/apex/mambu/branches": {
-      "get": {
-        "tags": [
-          "Mambu"
-        ],
-        "operationId": "apex_search_mambu_branches",
-        "parameters": [
-          {
-            "name": "q",
-            "in": "query",
-            "description": "Mambu branch ID or part of the SACCO name (at least 3 letters)",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "cooperative_id",
-            "in": "query",
-            "description": "Cooperative the branch is meant for. Lets its current link show as available.",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "nullable": true
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Free Mambu branches matching the text, at most 8",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/MambuBranchPreviewResponse"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Text too short or Mambu not configured",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/apex/mambu/branches/{branch_id}": {
-      "get": {
-        "tags": [
-          "Mambu"
-        ],
-        "operationId": "apex_preview_mambu_branch",
-        "parameters": [
-          {
-            "name": "branch_id",
-            "in": "path",
-            "description": "Mambu branch ID",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "cooperative_id",
-            "in": "query",
-            "description": "Cooperative the branch is meant for. Lets an existing link show as available.",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "nullable": true
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Branch found. Name is empty when it is linked elsewhere",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MambuBranchPreviewResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such branch",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/apex/mambu/coop-accounts": {
-      "get": {
-        "tags": [
-          "Mambu"
-        ],
-        "operationId": "list_coop_accounts",
-        "responses": {
-          "200": {
-            "description": "CoopData chart of accounts",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/CoopAccountOption"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/apex/mambu/cooperatives": {
-      "get": {
-        "tags": [
-          "Mambu"
-        ],
-        "operationId": "apex_list_mambu_cooperatives",
-        "responses": {
-          "200": {
-            "description": "The apex's cooperatives with their Mambu link and latest sync",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/MambuApexCooperativeResponse"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/apex/mambu/gl-accounts": {
-      "get": {
-        "tags": [
-          "Mambu"
-        ],
-        "operationId": "list_mambu_gl_accounts",
-        "responses": {
-          "200": {
-            "description": "Mambu ledger accounts with their current mapping",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/MambuGlAccountResponse"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/apex/mambu/product-mappings": {
-      "get": {
-        "tags": [
-          "Mambu"
-        ],
-        "operationId": "list_product_mappings",
-        "responses": {
-          "200": {
-            "description": "Product mappings",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/MambuProductMappingResponse"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "Mambu"
-        ],
-        "operationId": "upsert_product_mapping",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpsertMambuProductMappingRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Mapping saved",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MambuProductMappingResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid mapping",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/apex/mambu/product-mappings/{kind}/{id}": {
-      "delete": {
-        "tags": [
-          "Mambu"
-        ],
-        "operationId": "delete_product_mapping",
-        "parameters": [
-          {
-            "name": "kind",
-            "in": "path",
-            "description": "deposit or loan",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "description": "Mambu product id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Mapping removed"
-          }
-        }
-      }
-    },
-    "/api/v1/apex/mambu/products": {
-      "get": {
-        "tags": [
-          "Mambu"
-        ],
-        "operationId": "list_mambu_products",
-        "responses": {
-          "200": {
-            "description": "Mambu deposit and loan products with their mapping",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/MambuProductResponse"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/apex/mambu/status": {
-      "get": {
-        "tags": [
-          "Mambu"
-        ],
-        "operationId": "apex_mambu_status",
-        "responses": {
-          "200": {
-            "description": "Whether the Mambu integration is configured",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MambuStatusResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/apex/mambu/syncs": {
-      "get": {
-        "tags": [
-          "Mambu"
-        ],
-        "operationId": "apex_list_mambu_syncs",
-        "responses": {
-          "200": {
-            "description": "Recent syncs of the apex's cooperatives",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/MambuSyncRunResponse"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Mambu"
-        ],
-        "operationId": "apex_start_mambu_sync",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/StartMambuSyncRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "202": {
-            "description": "Sync of the whole year started. Results are drafts at the apex",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MambuSyncRunResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request, nothing linked, or Mambu not configured",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Syncs are running or the cooldown is active",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/apex/mambu/syncs/{id}": {
-      "get": {
-        "tags": [
-          "Mambu"
-        ],
-        "operationId": "apex_get_mambu_sync",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "Sync run id",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Results of the apex's cooperatives in this run",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MambuSyncDetailResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Run not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/apex/mambu/syncs/{id}/cancel": {
-      "post": {
-        "tags": [
-          "Mambu"
-        ],
-        "operationId": "apex_cancel_mambu_sync",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "Sync run id",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The apex's cooperatives of this run that were stopped",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MambuCancelResponse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Run not found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Nothing of this run is running",
             "content": {
               "application/json": {
                 "schema": {
@@ -10269,6 +10317,26 @@
           }
         }
       },
+      "CoopAccountOption": {
+        "type": "object",
+        "required": [
+          "account_code",
+          "account_name",
+          "category"
+        ],
+        "properties": {
+          "account_code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "account_name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          }
+        }
+      },
       "CoopKpiRow": {
         "type": "object",
         "required": [
@@ -10556,6 +10624,10 @@
             "type": "string",
             "nullable": true
           },
+          "postal_address": {
+            "type": "string",
+            "nullable": true
+          },
           "reg_no": {
             "type": "string",
             "nullable": true
@@ -10583,6 +10655,10 @@
             "type": "string",
             "nullable": true
           },
+          "sector_other": {
+            "type": "string",
+            "nullable": true
+          },
           "status": {
             "type": "string"
           },
@@ -10606,6 +10682,12 @@
           "name"
         ],
         "properties": {
+          "database_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Id of the cooperative in the database, as submissions refer to it\n(`id` is the Keycloak group). Absent for a group not registered yet.",
+            "nullable": true
+          },
           "description": {
             "type": "string",
             "nullable": true
@@ -10727,6 +10809,11 @@
             "items": {
               "$ref": "#/components/schemas/CooperativeLineItem"
             }
+          },
+          "period_type": {
+            "type": "string",
+            "description": "How the cooperative reported the year (YEARLY, SEMI_ANNUAL, QUARTERLY or\nMONTHLY); absent when it has no statement for the year.",
+            "nullable": true
           }
         }
       },
@@ -10832,45 +10919,59 @@
         }
       },
       "CreateCooperativeProfileRequest": {
+        "type": "object",
+        "required": [
+          "name",
+          "institution_type",
+          "reg_no",
+          "region",
+          "geographic_classif",
+          "sector",
+          "registered_on"
+        ],
         "properties": {
           "accounting_year": {
             "type": "string"
           },
           "address": {
-            "nullable": true,
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "apex_group_id": {
+            "type": "string",
             "format": "uuid",
-            "nullable": true,
-            "type": "string"
+            "nullable": true
           },
           "federation_org_id": {
+            "type": "string",
             "format": "uuid",
-            "nullable": true,
-            "type": "string"
+            "nullable": true
           },
           "geographic_classif": {
             "type": "string"
           },
           "georeference": {
-            "nullable": true,
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "institution_type": {
             "type": "string"
           },
           "mambu_branch_id": {
+            "type": "string",
             "description": "Mambu branch ID of the SACCO. When set, the cooperative is linked to it\nat creation and can be synced from Mambu.",
-            "nullable": true,
-            "type": "string"
+            "nullable": true
           },
           "name": {
             "type": "string"
           },
           "phone": {
-            "nullable": true,
-            "type": "string"
+            "type": "string",
+            "nullable": true
+          },
+          "postal_address": {
+            "type": "string",
+            "nullable": true
           },
           "reg_no": {
             "type": "string"
@@ -10879,21 +10980,26 @@
             "type": "string"
           },
           "registered_on": {
-            "format": "date",
-            "type": "string"
+            "type": "string",
+            "format": "date"
           },
           "responsible_financial": {
+            "type": "string",
             "format": "uuid",
-            "nullable": true,
-            "type": "string"
+            "nullable": true
           },
           "responsible_non_financial": {
+            "type": "string",
             "format": "uuid",
-            "nullable": true,
-            "type": "string"
+            "nullable": true
           },
           "sector": {
             "type": "string"
+          },
+          "sector_other": {
+            "type": "string",
+            "description": "The sector in words, required when `sector` is \"other\".",
+            "nullable": true
           },
           "status": {
             "type": "string"
@@ -10902,10 +11008,13 @@
             "type": "string"
           },
           "tin": {
-            "nullable": true,
-            "type": "string"
+            "type": "string",
+            "nullable": true
           }
-        },
+        }
+      },
+      "CreateCooperativeRequest": {
+        "type": "object",
         "required": [
           "name",
           "institution_type",
@@ -10915,42 +11024,43 @@
           "sector",
           "registered_on"
         ],
-        "type": "object"
-      },
-      "CreateCooperativeRequest": {
         "properties": {
           "accounting_year": {
             "type": "string"
           },
           "address": {
-            "nullable": true,
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "description": {
-            "nullable": true,
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "geographic_classif": {
             "type": "string"
           },
           "georeference": {
-            "nullable": true,
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "institution_type": {
             "type": "string"
           },
           "mambu_branch_id": {
+            "type": "string",
             "description": "Mambu branch ID of the SACCO. When set, the cooperative is linked to it\nat creation and can be synced from Mambu.",
-            "nullable": true,
-            "type": "string"
+            "nullable": true
           },
           "name": {
             "type": "string"
           },
           "phone": {
-            "nullable": true,
-            "type": "string"
+            "type": "string",
+            "nullable": true
+          },
+          "postal_address": {
+            "type": "string",
+            "nullable": true
           },
           "reg_no": {
             "type": "string"
@@ -10959,21 +11069,26 @@
             "type": "string"
           },
           "registered_on": {
-            "format": "date",
-            "type": "string"
+            "type": "string",
+            "format": "date"
           },
           "responsible_financial": {
+            "type": "string",
             "format": "uuid",
-            "nullable": true,
-            "type": "string"
+            "nullable": true
           },
           "responsible_non_financial": {
+            "type": "string",
             "format": "uuid",
-            "nullable": true,
-            "type": "string"
+            "nullable": true
           },
           "sector": {
             "type": "string"
+          },
+          "sector_other": {
+            "type": "string",
+            "description": "The sector in words, required when `sector` is \"other\".",
+            "nullable": true
           },
           "status": {
             "type": "string"
@@ -10982,20 +11097,10 @@
             "type": "string"
           },
           "tin": {
-            "nullable": true,
-            "type": "string"
+            "type": "string",
+            "nullable": true
           }
-        },
-        "required": [
-          "name",
-          "institution_type",
-          "reg_no",
-          "region",
-          "geographic_classif",
-          "sector",
-          "registered_on"
-        ],
-        "type": "object"
+        }
       },
       "CreateCustomKpiRequest": {
         "type": "object",
@@ -11664,7 +11769,8 @@
         "required": [
           "apexes",
           "cooperatives",
-          "members"
+          "members",
+          "submissions"
         ],
         "properties": {
           "apexes": {
@@ -11680,6 +11786,12 @@
           "members": {
             "type": "integer",
             "format": "int64",
+            "minimum": 0
+          },
+          "submissions": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Submissions, with their statements, registers and reports, that go with it.",
             "minimum": 0
           }
         }
@@ -12787,6 +12899,12 @@
         "properties": {
           "include_prior_year": {
             "type": "boolean",
+            "description": "Also return the KPIs of the previous complete year (only for a complete year).",
+            "nullable": true
+          },
+          "scope": {
+            "type": "string",
+            "description": "\"year\": the KPIs of the complete year this submission belongs to (a year\nreported by periods is combined). Default: this submission's own period.",
             "nullable": true
           }
         }
@@ -13232,6 +13350,431 @@
           "Restructured",
           "WrittenOff"
         ]
+      },
+      "MambuAccountMappingResponse": {
+        "type": "object",
+        "required": [
+          "mambu_gl_code",
+          "coop_account_code",
+          "sign"
+        ],
+        "properties": {
+          "coop_account_code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "mambu_gl_code": {
+            "type": "string"
+          },
+          "sign": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "MambuApexCooperativeResponse": {
+        "type": "object",
+        "description": "A cooperative of the apex with its Mambu link and its latest sync.",
+        "required": [
+          "id",
+          "name",
+          "link_locked",
+          "auto_sync",
+          "running",
+          "last_warning_count",
+          "last_unmapped_accounts"
+        ],
+        "properties": {
+          "auto_sync": {
+            "type": "boolean",
+            "description": "Takes part in the automatic monthly sync."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "institution_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "last_error": {
+            "type": "string",
+            "nullable": true
+          },
+          "last_status": {
+            "type": "string",
+            "description": "Result of the latest sync: synced, flagged, failed or skipped.",
+            "nullable": true
+          },
+          "last_submission_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "last_synced_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "last_unmapped_accounts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "last_warning_count": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "link_locked": {
+            "type": "boolean",
+            "description": "Already synced once: the link can no longer be changed or removed."
+          },
+          "mambu_branch_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "mambu_branch_name": {
+            "type": "string",
+            "description": "Name of the branch in Mambu; empty when Mambu cannot list branches.",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "running": {
+            "type": "boolean",
+            "description": "A sync of this cooperative is running now."
+          }
+        }
+      },
+      "MambuBranchPreviewResponse": {
+        "type": "object",
+        "description": "Result of a branch lookup by ID. The name is empty when the branch is already\nlinked to another cooperative.",
+        "required": [
+          "id",
+          "available"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "MambuCancelResponse": {
+        "type": "object",
+        "required": [
+          "cancelled"
+        ],
+        "properties": {
+          "cancelled": {
+            "type": "integer",
+            "format": "int32",
+            "description": "SACCOs whose sync was stopped. They show as skipped and can be synced again."
+          }
+        }
+      },
+      "MambuCooperativeLinkResponse": {
+        "type": "object",
+        "required": [
+          "cooperative_id",
+          "link_locked"
+        ],
+        "properties": {
+          "cooperative_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "link_locked": {
+            "type": "boolean",
+            "description": "Already synced once: the link can no longer be changed or removed."
+          },
+          "mambu_branch_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "mambu_branch_name": {
+            "type": "string",
+            "description": "Name of the branch in Mambu; empty when Mambu cannot list branches.",
+            "nullable": true
+          }
+        }
+      },
+      "MambuGlAccountResponse": {
+        "type": "object",
+        "required": [
+          "gl_code",
+          "account_type"
+        ],
+        "properties": {
+          "account_type": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string",
+            "nullable": true
+          },
+          "gl_code": {
+            "type": "string"
+          },
+          "mapped_to": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "usage": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "MambuProductMappingResponse": {
+        "type": "object",
+        "required": [
+          "mambu_product_id",
+          "product_kind",
+          "mapped_type"
+        ],
+        "properties": {
+          "mambu_product_id": {
+            "type": "string"
+          },
+          "mapped_type": {
+            "type": "string"
+          },
+          "product_kind": {
+            "type": "string"
+          }
+        }
+      },
+      "MambuProductResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "product_kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "mapped_type": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "product_kind": {
+            "type": "string"
+          },
+          "product_type": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "MambuStatusResponse": {
+        "type": "object",
+        "required": [
+          "configured"
+        ],
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MambuSyncDetailResponse": {
+        "type": "object",
+        "required": [
+          "run",
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MambuSyncItemResponse"
+            }
+          },
+          "run": {
+            "$ref": "#/components/schemas/MambuSyncRunResponse"
+          }
+        }
+      },
+      "MambuSyncItemResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "mambu_branch_id",
+          "status",
+          "members",
+          "savings_accounts",
+          "loans",
+          "fixed_deposits",
+          "ledger_lines",
+          "unmapped_ledger_accounts",
+          "warnings",
+          "records_read",
+          "records_total"
+        ],
+        "properties": {
+          "cooperative_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "cooperative_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "nullable": true
+          },
+          "fixed_deposits": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ledger_lines": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "loans": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "mambu_branch_id": {
+            "type": "string"
+          },
+          "members": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "phase": {
+            "type": "string",
+            "description": "What a running sync is doing: waiting, reading_members, reading_ledger,\nreading_deposits or saving. Empty once the SACCO has a result.",
+            "nullable": true
+          },
+          "records_read": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "records_total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "savings_accounts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "status": {
+            "type": "string"
+          },
+          "submission_id": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "unmapped_ledger_accounts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MambuSyncWarning"
+            }
+          }
+        }
+      },
+      "MambuSyncRunResponse": {
+        "type": "object",
+        "required": [
+          "id",
+          "reporting_year",
+          "month",
+          "status",
+          "total_saccos",
+          "started_at"
+        ],
+        "properties": {
+          "error": {
+            "type": "string",
+            "nullable": true
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "month": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reporting_year": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "started_by": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "total_saccos": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "MambuSyncWarning": {
+        "type": "object",
+        "required": [
+          "code",
+          "severity",
+          "count",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "message": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string"
+          }
+        }
       },
       "ManualFarmCoopEntry": {
         "type": "object",
@@ -14134,6 +14677,7 @@
         "required": [
           "total_cooperatives",
           "cooperatives_with_data",
+          "cooperatives_incomplete",
           "non_financial_summary",
           "distributions",
           "cooperatives",
@@ -14146,6 +14690,12 @@
               "$ref": "#/components/schemas/CoopKpiRow"
             },
             "description": "Per-cooperative KPI breakdown"
+          },
+          "cooperatives_incomplete": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Cooperatives left out because their year is not complete yet (not every\nperiod of it approved).",
+            "minimum": 0
           },
           "cooperatives_with_data": {
             "type": "integer",
@@ -15115,33 +15665,7 @@
         }
       },
       "PeriodComparison": {
-        "properties": {
-          "cooperatives_compared": {
-            "description": "Cooperatives present in both periods.",
-            "format": "int64",
-            "type": "integer"
-          },
-          "current": {
-            "$ref": "#/components/schemas/StatementTotals"
-          },
-          "missing_cooperatives": {
-            "description": "Cooperatives in the previous period only (this period not complete yet).",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "new_cooperatives": {
-            "description": "Cooperatives in this period only (new, or the previous period not complete).",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "previous": {
-            "$ref": "#/components/schemas/StatementTotals"
-          }
-        },
+        "type": "object",
         "required": [
           "cooperatives_compared",
           "current",
@@ -15149,7 +15673,33 @@
           "new_cooperatives",
           "missing_cooperatives"
         ],
-        "type": "object"
+        "properties": {
+          "cooperatives_compared": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Cooperatives present in both periods."
+          },
+          "current": {
+            "$ref": "#/components/schemas/StatementTotals"
+          },
+          "missing_cooperatives": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Cooperatives in the previous period only (this period not complete yet)."
+          },
+          "new_cooperatives": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Cooperatives in this period only (new, or the previous period not complete)."
+          },
+          "previous": {
+            "$ref": "#/components/schemas/StatementTotals"
+          }
+        }
       },
       "PeriodOption": {
         "type": "object",
@@ -15278,6 +15828,14 @@
           "borrowings": {
             "type": "number",
             "format": "double"
+          },
+          "comparison": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PeriodComparison"
+              }
+            ],
+            "nullable": true
           },
           "cooperatives_reporting": {
             "type": "integer",
@@ -15830,7 +16388,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Languages this report can be prepared in (questionnaire reports: English only)."
+            "description": "Languages this report can be prepared in."
           },
           "languages": {
             "type": "array",
@@ -16269,105 +16827,52 @@
           }
         }
       },
-      "StatementTotals": {
+      "SetMambuAutoSyncRequest": {
+        "type": "object",
+        "required": [
+          "auto_sync"
+        ],
         "properties": {
-          "arrears_1_30": {
-            "format": "double",
-            "type": "number"
-          },
-          "arrears_31_60": {
-            "format": "double",
-            "type": "number"
-          },
-          "arrears_61_90": {
-            "format": "double",
-            "type": "number"
-          },
-          "assets": {
-            "format": "double",
-            "type": "number"
-          },
-          "borrowings": {
-            "format": "double",
-            "type": "number"
-          },
-          "credit_loss_expense": {
-            "format": "double",
-            "type": "number"
-          },
-          "equity": {
-            "format": "double",
-            "type": "number"
-          },
-          "financial_expenses": {
-            "format": "double",
-            "type": "number"
-          },
-          "financial_income": {
-            "format": "double",
-            "type": "number"
-          },
-          "liabilities": {
-            "format": "double",
-            "type": "number"
-          },
-          "liquid_assets": {
-            "format": "double",
-            "type": "number"
-          },
-          "loans": {
-            "format": "double",
-            "type": "number"
-          },
-          "net_income": {
-            "format": "double",
-            "type": "number"
-          },
-          "non_performing": {
-            "format": "double",
-            "type": "number"
-          },
-          "operating_expenses": {
-            "format": "double",
-            "type": "number"
-          },
-          "other_income": {
-            "format": "double",
-            "type": "number"
-          },
-          "provisions": {
-            "format": "double",
-            "type": "number"
-          },
-          "reserves": {
-            "format": "double",
-            "type": "number"
-          },
-          "retained_earnings": {
-            "format": "double",
-            "type": "number"
-          },
-          "savings": {
-            "format": "double",
-            "type": "number"
-          },
-          "share_capital": {
-            "format": "double",
-            "type": "number"
-          },
-          "statutory_reserve": {
-            "format": "double",
-            "type": "number"
-          },
-          "total_expenses": {
-            "format": "double",
-            "type": "number"
-          },
-          "total_income": {
-            "format": "double",
-            "type": "number"
+          "auto_sync": {
+            "type": "boolean"
           }
-        },
+        }
+      },
+      "SetMambuBranchRequest": {
+        "type": "object",
+        "required": [
+          "mambu_branch_id"
+        ],
+        "properties": {
+          "mambu_branch_id": {
+            "type": "string"
+          }
+        }
+      },
+      "StartMambuSyncRequest": {
+        "type": "object",
+        "description": "Starts a sync of a whole year. One return per SACCO, with a column for each month.",
+        "required": [
+          "year"
+        ],
+        "properties": {
+          "cooperative_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The cooperatives to sync. Every linked cooperative of the apex when empty.",
+            "nullable": true
+          },
+          "year": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "StatementTotals": {
+        "type": "object",
         "required": [
           "assets",
           "loans",
@@ -16394,7 +16899,104 @@
           "operating_expenses",
           "credit_loss_expense"
         ],
-        "type": "object"
+        "properties": {
+          "arrears_1_30": {
+            "type": "number",
+            "format": "double"
+          },
+          "arrears_31_60": {
+            "type": "number",
+            "format": "double"
+          },
+          "arrears_61_90": {
+            "type": "number",
+            "format": "double"
+          },
+          "assets": {
+            "type": "number",
+            "format": "double"
+          },
+          "borrowings": {
+            "type": "number",
+            "format": "double"
+          },
+          "credit_loss_expense": {
+            "type": "number",
+            "format": "double"
+          },
+          "equity": {
+            "type": "number",
+            "format": "double"
+          },
+          "financial_expenses": {
+            "type": "number",
+            "format": "double"
+          },
+          "financial_income": {
+            "type": "number",
+            "format": "double"
+          },
+          "liabilities": {
+            "type": "number",
+            "format": "double"
+          },
+          "liquid_assets": {
+            "type": "number",
+            "format": "double"
+          },
+          "loans": {
+            "type": "number",
+            "format": "double"
+          },
+          "net_income": {
+            "type": "number",
+            "format": "double"
+          },
+          "non_performing": {
+            "type": "number",
+            "format": "double"
+          },
+          "operating_expenses": {
+            "type": "number",
+            "format": "double"
+          },
+          "other_income": {
+            "type": "number",
+            "format": "double"
+          },
+          "provisions": {
+            "type": "number",
+            "format": "double"
+          },
+          "reserves": {
+            "type": "number",
+            "format": "double"
+          },
+          "retained_earnings": {
+            "type": "number",
+            "format": "double"
+          },
+          "savings": {
+            "type": "number",
+            "format": "double"
+          },
+          "share_capital": {
+            "type": "number",
+            "format": "double"
+          },
+          "statutory_reserve": {
+            "type": "number",
+            "format": "double"
+          },
+          "total_expenses": {
+            "type": "number",
+            "format": "double"
+          },
+          "total_income": {
+            "type": "number",
+            "format": "double"
+          }
+        }
       },
       "SubmissionActivityPoint": {
         "type": "object",
@@ -16873,6 +17475,10 @@
             "type": "string",
             "nullable": true
           },
+          "postal_address": {
+            "type": "string",
+            "nullable": true
+          },
           "reg_no": {
             "type": "string",
             "nullable": true
@@ -16897,6 +17503,10 @@
             "nullable": true
           },
           "sector": {
+            "type": "string",
+            "nullable": true
+          },
+          "sector_other": {
             "type": "string",
             "nullable": true
           },
@@ -17507,13 +18117,53 @@
           }
         }
       },
+      "UpsertMambuAccountMappingRequest": {
+        "type": "object",
+        "required": [
+          "mambu_gl_code",
+          "coop_account_code",
+          "sign"
+        ],
+        "properties": {
+          "coop_account_code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "mambu_gl_code": {
+            "type": "string"
+          },
+          "sign": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "UpsertMambuProductMappingRequest": {
+        "type": "object",
+        "required": [
+          "mambu_product_id",
+          "product_kind",
+          "mapped_type"
+        ],
+        "properties": {
+          "mambu_product_id": {
+            "type": "string"
+          },
+          "mapped_type": {
+            "type": "string"
+          },
+          "product_kind": {
+            "type": "string"
+          }
+        }
+      },
       "UrbanRural": {
+        "type": "string",
         "enum": [
           "Urban",
           "Rural",
           "Unknown"
-        ],
-        "type": "string"
+        ]
       },
       "UserConsentResponse": {
         "type": "object",
@@ -17697,535 +18347,6 @@
           },
           "verification_token": {
             "type": "string"
-          }
-        }
-      },
-      "CoopAccountOption": {
-        "type": "object",
-        "required": [
-          "account_code",
-          "account_name",
-          "category"
-        ],
-        "properties": {
-          "account_code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "account_name": {
-            "type": "string"
-          },
-          "category": {
-            "type": "string"
-          }
-        }
-      },
-      "MambuAccountMappingResponse": {
-        "type": "object",
-        "required": [
-          "mambu_gl_code",
-          "coop_account_code",
-          "sign"
-        ],
-        "properties": {
-          "coop_account_code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "mambu_gl_code": {
-            "type": "string"
-          },
-          "sign": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "MambuApexCooperativeResponse": {
-        "type": "object",
-        "description": "A cooperative of the apex with its Mambu link and its latest sync.",
-        "required": [
-          "id",
-          "name",
-          "link_locked",
-          "auto_sync",
-          "running",
-          "last_warning_count",
-          "last_unmapped_accounts"
-        ],
-        "properties": {
-          "auto_sync": {
-            "type": "boolean",
-            "description": "Takes part in the automatic monthly sync."
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "institution_type": {
-            "type": "string",
-            "nullable": true
-          },
-          "last_error": {
-            "type": "string",
-            "nullable": true
-          },
-          "last_status": {
-            "type": "string",
-            "description": "Result of the latest sync: synced, flagged, failed or skipped.",
-            "nullable": true
-          },
-          "last_submission_id": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "last_synced_at": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "last_unmapped_accounts": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "last_warning_count": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "link_locked": {
-            "type": "boolean",
-            "description": "Already synced once: the link can no longer be changed or removed."
-          },
-          "mambu_branch_id": {
-            "type": "string",
-            "nullable": true
-          },
-          "mambu_branch_name": {
-            "type": "string",
-            "description": "Name of the branch in Mambu; empty when Mambu cannot list branches.",
-            "nullable": true
-          },
-          "name": {
-            "type": "string"
-          },
-          "running": {
-            "type": "boolean",
-            "description": "A sync of this cooperative is running now."
-          }
-        }
-      },
-      "MambuBranchPreviewResponse": {
-        "type": "object",
-        "description": "Result of a branch lookup by ID. The name is empty when the branch is already\nlinked to another cooperative.",
-        "required": [
-          "id",
-          "available"
-        ],
-        "properties": {
-          "available": {
-            "type": "boolean"
-          },
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string",
-            "nullable": true
-          }
-        }
-      },
-      "MambuCooperativeLinkResponse": {
-        "type": "object",
-        "required": [
-          "cooperative_id",
-          "link_locked"
-        ],
-        "properties": {
-          "cooperative_id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "link_locked": {
-            "type": "boolean",
-            "description": "Already synced once: the link can no longer be changed or removed."
-          },
-          "mambu_branch_id": {
-            "type": "string",
-            "nullable": true
-          },
-          "mambu_branch_name": {
-            "type": "string",
-            "description": "Name of the branch in Mambu; empty when Mambu cannot list branches.",
-            "nullable": true
-          }
-        }
-      },
-      "MambuGlAccountResponse": {
-        "type": "object",
-        "required": [
-          "gl_code",
-          "account_type"
-        ],
-        "properties": {
-          "account_type": {
-            "type": "string"
-          },
-          "currency": {
-            "type": "string",
-            "nullable": true
-          },
-          "gl_code": {
-            "type": "string"
-          },
-          "mapped_to": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "usage": {
-            "type": "string",
-            "nullable": true
-          }
-        }
-      },
-      "MambuProductMappingResponse": {
-        "type": "object",
-        "required": [
-          "mambu_product_id",
-          "product_kind",
-          "mapped_type"
-        ],
-        "properties": {
-          "mambu_product_id": {
-            "type": "string"
-          },
-          "mapped_type": {
-            "type": "string"
-          },
-          "product_kind": {
-            "type": "string"
-          }
-        }
-      },
-      "MambuProductResponse": {
-        "type": "object",
-        "required": [
-          "id",
-          "product_kind"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "mapped_type": {
-            "type": "string",
-            "nullable": true
-          },
-          "name": {
-            "type": "string",
-            "nullable": true
-          },
-          "product_kind": {
-            "type": "string"
-          },
-          "product_type": {
-            "type": "string",
-            "nullable": true
-          }
-        }
-      },
-      "MambuStatusResponse": {
-        "type": "object",
-        "required": [
-          "configured"
-        ],
-        "properties": {
-          "configured": {
-            "type": "boolean"
-          }
-        }
-      },
-      "MambuSyncDetailResponse": {
-        "type": "object",
-        "required": [
-          "run",
-          "items"
-        ],
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MambuSyncItemResponse"
-            }
-          },
-          "run": {
-            "$ref": "#/components/schemas/MambuSyncRunResponse"
-          }
-        }
-      },
-      "MambuSyncItemResponse": {
-        "type": "object",
-        "required": [
-          "id",
-          "mambu_branch_id",
-          "status",
-          "members",
-          "savings_accounts",
-          "loans",
-          "fixed_deposits",
-          "ledger_lines",
-          "unmapped_ledger_accounts",
-          "warnings",
-          "records_read",
-          "records_total"
-        ],
-        "properties": {
-          "cooperative_id": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "cooperative_name": {
-            "type": "string",
-            "nullable": true
-          },
-          "error": {
-            "type": "string",
-            "nullable": true
-          },
-          "fixed_deposits": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "ledger_lines": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "loans": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "mambu_branch_id": {
-            "type": "string"
-          },
-          "members": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "phase": {
-            "type": "string",
-            "description": "What a running sync is doing: waiting, reading_members, reading_ledger,\nreading_deposits or saving. Empty once the SACCO has a result.",
-            "nullable": true
-          },
-          "records_read": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "records_total": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "savings_accounts": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "status": {
-            "type": "string"
-          },
-          "submission_id": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
-          },
-          "unmapped_ledger_accounts": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "warnings": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MambuSyncWarning"
-            }
-          }
-        }
-      },
-      "MambuSyncRunResponse": {
-        "type": "object",
-        "required": [
-          "id",
-          "reporting_year",
-          "month",
-          "status",
-          "total_saccos",
-          "started_at"
-        ],
-        "properties": {
-          "error": {
-            "type": "string",
-            "nullable": true
-          },
-          "finished_at": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "month": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "reporting_year": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "started_at": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "started_by": {
-            "type": "string",
-            "nullable": true
-          },
-          "status": {
-            "type": "string"
-          },
-          "total_saccos": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "MambuSyncWarning": {
-        "type": "object",
-        "required": [
-          "code",
-          "severity",
-          "count",
-          "message"
-        ],
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "count": {
-            "type": "integer",
-            "format": "int64",
-            "minimum": 0
-          },
-          "message": {
-            "type": "string"
-          },
-          "severity": {
-            "type": "string"
-          }
-        }
-      },
-      "SetMambuAutoSyncRequest": {
-        "type": "object",
-        "required": [
-          "auto_sync"
-        ],
-        "properties": {
-          "auto_sync": {
-            "type": "boolean"
-          }
-        }
-      },
-      "SetMambuBranchRequest": {
-        "type": "object",
-        "required": [
-          "mambu_branch_id"
-        ],
-        "properties": {
-          "mambu_branch_id": {
-            "type": "string"
-          }
-        }
-      },
-      "StartMambuSyncRequest": {
-        "type": "object",
-        "description": "Starts a sync of a whole year. One return per SACCO, with a column for each month.",
-        "required": [
-          "year"
-        ],
-        "properties": {
-          "cooperative_ids": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "description": "The cooperatives to sync. Every linked cooperative of the apex when empty.",
-            "nullable": true
-          },
-          "year": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "UpsertMambuAccountMappingRequest": {
-        "type": "object",
-        "required": [
-          "mambu_gl_code",
-          "coop_account_code",
-          "sign"
-        ],
-        "properties": {
-          "coop_account_code": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "mambu_gl_code": {
-            "type": "string"
-          },
-          "sign": {
-            "type": "integer",
-            "format": "int32"
-          }
-        }
-      },
-      "UpsertMambuProductMappingRequest": {
-        "type": "object",
-        "required": [
-          "mambu_product_id",
-          "product_kind",
-          "mapped_type"
-        ],
-        "properties": {
-          "mambu_product_id": {
-            "type": "string"
-          },
-          "mapped_type": {
-            "type": "string"
-          },
-          "product_kind": {
-            "type": "string"
-          }
-        }
-      },
-      "MambuCancelResponse": {
-        "type": "object",
-        "required": [
-          "cancelled"
-        ],
-        "properties": {
-          "cancelled": {
-            "type": "integer",
-            "format": "int32",
-            "description": "SACCOs whose sync was stopped. They show as skipped and can be synced again."
           }
         }
       }

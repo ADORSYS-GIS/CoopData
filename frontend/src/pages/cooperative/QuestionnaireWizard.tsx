@@ -148,7 +148,7 @@ const FieldInput: React.FC<{
       }
       placeholder={
         field.type === "number"
-          ? "0"
+          ? ""
           : t("questionnaire.enterField", { field: field.label.toLowerCase() })
       }
       required={field.required}
@@ -191,7 +191,7 @@ const AccountGridInput: React.FC<{
       onChange={(e) =>
         updateRow(code, { [prop]: e.target.value === "" ? "" : Number(e.target.value) })
       }
-      placeholder="0"
+      placeholder=""
     />
   );
 

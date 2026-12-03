@@ -1,6 +1,7 @@
 import type { MemberDeposits, Borrowings, OtherLiabilities } from "@/lib/financial-data";
 import { DollarSign, Calculator } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { MoneyInput } from "./MoneyInput";
 
 interface LiabilitiesSectionProps {
   memberDeposits: MemberDeposits;
@@ -29,15 +30,6 @@ export function LiabilitiesSection({
   const { t } = useTranslation();
   const formatNumber = (n: number) => n.toLocaleString();
 
-  const handleNumberInput = (
-    section: "memberDeposits" | "borrowings" | "otherLiabilities",
-    field: string,
-    value: string,
-  ) => {
-    const numValue = parseFloat(value.replace(/,/g, "")) || 0;
-    onChange(section, field, numValue);
-  };
-
   return (
     <div className="space-y-6">
       {/* Member Deposits */}
@@ -55,14 +47,10 @@ export function LiabilitiesSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(memberDeposits.voluntarySavings)}
-                onChange={(e) =>
-                  handleNumberInput("memberDeposits", "voluntarySavings", e.target.value)
-                }
+              <MoneyInput
+                value={memberDeposits.voluntarySavings}
+                onChange={(value) => onChange("memberDeposits", "voluntarySavings", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -72,14 +60,10 @@ export function LiabilitiesSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(memberDeposits.mandatorySavings)}
-                onChange={(e) =>
-                  handleNumberInput("memberDeposits", "mandatorySavings", e.target.value)
-                }
+              <MoneyInput
+                value={memberDeposits.mandatorySavings}
+                onChange={(value) => onChange("memberDeposits", "mandatorySavings", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -89,14 +73,10 @@ export function LiabilitiesSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(memberDeposits.fixedTermDeposits)}
-                onChange={(e) =>
-                  handleNumberInput("memberDeposits", "fixedTermDeposits", e.target.value)
-                }
+              <MoneyInput
+                value={memberDeposits.fixedTermDeposits}
+                onChange={(value) => onChange("memberDeposits", "fixedTermDeposits", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -125,14 +105,10 @@ export function LiabilitiesSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(borrowings.shortTermBorrowings)}
-                onChange={(e) =>
-                  handleNumberInput("borrowings", "shortTermBorrowings", e.target.value)
-                }
+              <MoneyInput
+                value={borrowings.shortTermBorrowings}
+                onChange={(value) => onChange("borrowings", "shortTermBorrowings", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -142,14 +118,10 @@ export function LiabilitiesSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(borrowings.longTermBorrowings)}
-                onChange={(e) =>
-                  handleNumberInput("borrowings", "longTermBorrowings", e.target.value)
-                }
+              <MoneyInput
+                value={borrowings.longTermBorrowings}
+                onChange={(value) => onChange("borrowings", "longTermBorrowings", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -177,14 +149,10 @@ export function LiabilitiesSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(otherLiabilities.accountsPayable)}
-                onChange={(e) =>
-                  handleNumberInput("otherLiabilities", "accountsPayable", e.target.value)
-                }
+              <MoneyInput
+                value={otherLiabilities.accountsPayable}
+                onChange={(value) => onChange("otherLiabilities", "accountsPayable", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -194,14 +162,10 @@ export function LiabilitiesSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(otherLiabilities.accruedExpenses)}
-                onChange={(e) =>
-                  handleNumberInput("otherLiabilities", "accruedExpenses", e.target.value)
-                }
+              <MoneyInput
+                value={otherLiabilities.accruedExpenses}
+                onChange={(value) => onChange("otherLiabilities", "accruedExpenses", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -211,14 +175,10 @@ export function LiabilitiesSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(otherLiabilities.deferredIncome)}
-                onChange={(e) =>
-                  handleNumberInput("otherLiabilities", "deferredIncome", e.target.value)
-                }
+              <MoneyInput
+                value={otherLiabilities.deferredIncome}
+                onChange={(value) => onChange("otherLiabilities", "deferredIncome", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>

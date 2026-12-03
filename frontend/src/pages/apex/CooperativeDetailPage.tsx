@@ -154,7 +154,12 @@ export const CooperativeDetailPage: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8">
             <InfoRow icon={Hash} label={t("coopDetail.regNumber")} value={coop.reg_no} />
             <InfoRow icon={FileText} label={t("coopDetail.tin")} value={coop.tin} />
-            <InfoRow icon={MapPin} label={t("coopDetail.address")} value={coop.address} />
+            <InfoRow icon={MapPin} label={t("coopDetail.physicalAddress")} value={coop.address} />
+            <InfoRow
+              icon={MapPin}
+              label={t("coopDetail.postalAddress")}
+              value={coop.postal_address}
+            />
             <InfoRow icon={MapPin} label={t("coopDetail.georeference")} value={coop.georeference} />
             <InfoRow icon={Globe} label={t("coopDetail.region")} value={coop.region} />
             <InfoRow
@@ -163,7 +168,11 @@ export const CooperativeDetailPage: React.FC = () => {
               value={coop.geographic_classif}
             />
             <InfoRow icon={Phone} label={t("coopDetail.phone")} value={coop.phone} />
-            <InfoRow icon={Landmark} label={t("coopDetail.sector")} value={coop.sector} />
+            <InfoRow
+              icon={Landmark}
+              label={t("coopDetail.sector")}
+              value={coop.sector === "other" && coop.sector_other ? coop.sector_other : coop.sector}
+            />
             <InfoRow
               icon={Calendar}
               label={t("coopDetail.registeredOn")}

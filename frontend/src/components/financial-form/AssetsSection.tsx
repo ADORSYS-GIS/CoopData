@@ -6,6 +6,7 @@ import type {
 } from "@/lib/financial-data";
 import { DollarSign, Calculator } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { MoneyInput } from "./MoneyInput";
 
 interface AssetsSectionProps {
   liquidAssets: LiquidAssets;
@@ -37,15 +38,6 @@ export function AssetsSection({
   const { t } = useTranslation();
   const formatNumber = (n: number) => n.toLocaleString();
 
-  const handleNumberInput = (
-    section: "liquidAssets" | "loanPortfolio" | "loanLossProvisions" | "otherAssets",
-    field: string,
-    value: string,
-  ) => {
-    const numValue = parseFloat(value.replace(/,/g, "")) || 0;
-    onChange(section, field, numValue);
-  };
-
   return (
     <div className="space-y-6">
       {/* Liquid Assets */}
@@ -63,12 +55,10 @@ export function AssetsSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(liquidAssets.cashOnHand)}
-                onChange={(e) => handleNumberInput("liquidAssets", "cashOnHand", e.target.value)}
+              <MoneyInput
+                value={liquidAssets.cashOnHand}
+                onChange={(value) => onChange("liquidAssets", "cashOnHand", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -78,14 +68,10 @@ export function AssetsSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(liquidAssets.cashAtBankCurrent)}
-                onChange={(e) =>
-                  handleNumberInput("liquidAssets", "cashAtBankCurrent", e.target.value)
-                }
+              <MoneyInput
+                value={liquidAssets.cashAtBankCurrent}
+                onChange={(value) => onChange("liquidAssets", "cashAtBankCurrent", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -95,14 +81,10 @@ export function AssetsSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(liquidAssets.cashAtBankSavings)}
-                onChange={(e) =>
-                  handleNumberInput("liquidAssets", "cashAtBankSavings", e.target.value)
-                }
+              <MoneyInput
+                value={liquidAssets.cashAtBankSavings}
+                onChange={(value) => onChange("liquidAssets", "cashAtBankSavings", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -112,14 +94,10 @@ export function AssetsSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(liquidAssets.shortTermInvestments)}
-                onChange={(e) =>
-                  handleNumberInput("liquidAssets", "shortTermInvestments", e.target.value)
-                }
+              <MoneyInput
+                value={liquidAssets.shortTermInvestments}
+                onChange={(value) => onChange("liquidAssets", "shortTermInvestments", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -147,14 +125,10 @@ export function AssetsSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(loanPortfolio.performingLoanPortfolio)}
-                onChange={(e) =>
-                  handleNumberInput("loanPortfolio", "performingLoanPortfolio", e.target.value)
-                }
+              <MoneyInput
+                value={loanPortfolio.performingLoanPortfolio}
+                onChange={(value) => onChange("loanPortfolio", "performingLoanPortfolio", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -164,14 +138,10 @@ export function AssetsSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(loanPortfolio.loansInArrears_1_30)}
-                onChange={(e) =>
-                  handleNumberInput("loanPortfolio", "loansInArrears_1_30", e.target.value)
-                }
+              <MoneyInput
+                value={loanPortfolio.loansInArrears_1_30}
+                onChange={(value) => onChange("loanPortfolio", "loansInArrears_1_30", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -181,14 +151,10 @@ export function AssetsSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(loanPortfolio.loansInArrears_31_60)}
-                onChange={(e) =>
-                  handleNumberInput("loanPortfolio", "loansInArrears_31_60", e.target.value)
-                }
+              <MoneyInput
+                value={loanPortfolio.loansInArrears_31_60}
+                onChange={(value) => onChange("loanPortfolio", "loansInArrears_31_60", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -198,14 +164,10 @@ export function AssetsSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(loanPortfolio.loansInArrears_61_90)}
-                onChange={(e) =>
-                  handleNumberInput("loanPortfolio", "loansInArrears_61_90", e.target.value)
-                }
+              <MoneyInput
+                value={loanPortfolio.loansInArrears_61_90}
+                onChange={(value) => onChange("loanPortfolio", "loansInArrears_61_90", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -215,14 +177,10 @@ export function AssetsSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(loanPortfolio.nonPerformingLoans)}
-                onChange={(e) =>
-                  handleNumberInput("loanPortfolio", "nonPerformingLoans", e.target.value)
-                }
+              <MoneyInput
+                value={loanPortfolio.nonPerformingLoans}
+                onChange={(value) => onChange("loanPortfolio", "nonPerformingLoans", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -251,18 +209,12 @@ export function AssetsSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(loanLossProvisions.generalLoanLossProvision)}
-                onChange={(e) =>
-                  handleNumberInput(
-                    "loanLossProvisions",
-                    "generalLoanLossProvision",
-                    e.target.value,
-                  )
+              <MoneyInput
+                value={loanLossProvisions.generalLoanLossProvision}
+                onChange={(value) =>
+                  onChange("loanLossProvisions", "generalLoanLossProvision", value)
                 }
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -272,18 +224,12 @@ export function AssetsSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(loanLossProvisions.specificLoanLossProvision)}
-                onChange={(e) =>
-                  handleNumberInput(
-                    "loanLossProvisions",
-                    "specificLoanLossProvision",
-                    e.target.value,
-                  )
+              <MoneyInput
+                value={loanLossProvisions.specificLoanLossProvision}
+                onChange={(value) =>
+                  onChange("loanLossProvisions", "specificLoanLossProvision", value)
                 }
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -311,14 +257,10 @@ export function AssetsSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(otherAssets.accountsReceivable)}
-                onChange={(e) =>
-                  handleNumberInput("otherAssets", "accountsReceivable", e.target.value)
-                }
+              <MoneyInput
+                value={otherAssets.accountsReceivable}
+                onChange={(value) => onChange("otherAssets", "accountsReceivable", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -328,14 +270,10 @@ export function AssetsSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(otherAssets.prepaidExpenses)}
-                onChange={(e) =>
-                  handleNumberInput("otherAssets", "prepaidExpenses", e.target.value)
-                }
+              <MoneyInput
+                value={otherAssets.prepaidExpenses}
+                onChange={(value) => onChange("otherAssets", "prepaidExpenses", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -345,14 +283,10 @@ export function AssetsSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(otherAssets.fixedAssetsCost)}
-                onChange={(e) =>
-                  handleNumberInput("otherAssets", "fixedAssetsCost", e.target.value)
-                }
+              <MoneyInput
+                value={otherAssets.fixedAssetsCost}
+                onChange={(value) => onChange("otherAssets", "fixedAssetsCost", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -363,15 +297,10 @@ export function AssetsSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(Math.abs(otherAssets.accumulatedDepreciation))}
-                onChange={(e) => {
-                  const val = parseFloat(e.target.value.replace(/,/g, "")) || 0;
-                  onChange("otherAssets", "accumulatedDepreciation", -val);
-                }}
+              <MoneyInput
+                value={Math.abs(otherAssets.accumulatedDepreciation)}
+                onChange={(value) => onChange("otherAssets", "accumulatedDepreciation", -value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -381,14 +310,10 @@ export function AssetsSection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(otherAssets.intangibleAssets)}
-                onChange={(e) =>
-                  handleNumberInput("otherAssets", "intangibleAssets", e.target.value)
-                }
+              <MoneyInput
+                value={otherAssets.intangibleAssets}
+                onChange={(value) => onChange("otherAssets", "intangibleAssets", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>

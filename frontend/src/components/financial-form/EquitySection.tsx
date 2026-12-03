@@ -1,6 +1,7 @@
 import type { MemberShares, Reserves, RetainedEarnings } from "@/lib/financial-data";
 import { DollarSign, Calculator } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { MoneyInput } from "./MoneyInput";
 
 interface EquitySectionProps {
   memberShares: MemberShares;
@@ -29,15 +30,6 @@ export function EquitySection({
   const { t } = useTranslation();
   const formatNumber = (n: number) => n.toLocaleString();
 
-  const handleNumberInput = (
-    section: "memberShares" | "reserves" | "retainedEarnings",
-    field: string,
-    value: string,
-  ) => {
-    const numValue = parseFloat(value.replace(/,/g, "")) || 0;
-    onChange(section, field, numValue);
-  };
-
   return (
     <div className="space-y-6">
       {/* Member Shares */}
@@ -55,14 +47,10 @@ export function EquitySection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(memberShares.permanentShareCapital)}
-                onChange={(e) =>
-                  handleNumberInput("memberShares", "permanentShareCapital", e.target.value)
-                }
+              <MoneyInput
+                value={memberShares.permanentShareCapital}
+                onChange={(value) => onChange("memberShares", "permanentShareCapital", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -72,14 +60,10 @@ export function EquitySection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(memberShares.withdrawableShares)}
-                onChange={(e) =>
-                  handleNumberInput("memberShares", "withdrawableShares", e.target.value)
-                }
+              <MoneyInput
+                value={memberShares.withdrawableShares}
+                onChange={(value) => onChange("memberShares", "withdrawableShares", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -108,12 +92,10 @@ export function EquitySection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(reserves.statutoryReserve)}
-                onChange={(e) => handleNumberInput("reserves", "statutoryReserve", e.target.value)}
+              <MoneyInput
+                value={reserves.statutoryReserve}
+                onChange={(value) => onChange("reserves", "statutoryReserve", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -123,12 +105,10 @@ export function EquitySection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(reserves.generalReserve)}
-                onChange={(e) => handleNumberInput("reserves", "generalReserve", e.target.value)}
+              <MoneyInput
+                value={reserves.generalReserve}
+                onChange={(value) => onChange("reserves", "generalReserve", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -138,14 +118,10 @@ export function EquitySection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(reserves.riskCapitalAdequacyReserve)}
-                onChange={(e) =>
-                  handleNumberInput("reserves", "riskCapitalAdequacyReserve", e.target.value)
-                }
+              <MoneyInput
+                value={reserves.riskCapitalAdequacyReserve}
+                onChange={(value) => onChange("reserves", "riskCapitalAdequacyReserve", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -173,14 +149,10 @@ export function EquitySection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(retainedEarnings.accumulatedSurplus)}
-                onChange={(e) =>
-                  handleNumberInput("retainedEarnings", "accumulatedSurplus", e.target.value)
-                }
+              <MoneyInput
+                value={retainedEarnings.accumulatedSurplus}
+                onChange={(value) => onChange("retainedEarnings", "accumulatedSurplus", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>
@@ -190,14 +162,10 @@ export function EquitySection({
             </label>
             <div className="relative">
               <DollarSign className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <input
-                type="text"
-                value={formatNumber(retainedEarnings.currentYearSurplus)}
-                onChange={(e) =>
-                  handleNumberInput("retainedEarnings", "currentYearSurplus", e.target.value)
-                }
+              <MoneyInput
+                value={retainedEarnings.currentYearSurplus}
+                onChange={(value) => onChange("retainedEarnings", "currentYearSurplus", value)}
                 className="w-full rounded-lg border border-input bg-background pl-9 px-3 py-2 text-sm outline-none focus:border-ring focus:ring-2 focus:ring-ring/10"
-                placeholder="0"
               />
             </div>
           </div>

@@ -3586,7 +3586,8 @@
     "toastDeleteFailed": "Échec de la suppression de la fédération",
     "errorDuplicateFederation": "Une fédération portant ce nom existe déjà.",
     "errorGenericCreate": "Impossible de créer la fédération.",
-    "pageOf": "Page {current} sur {total}"
+    "pageOf": "Page {current} sur {total}",
+    "singleFederationOnly": "Une seule fédération est autorisée, et elle existe déjà."
   },
   "memberList": {
     "tableHeaders": {
@@ -4459,7 +4460,9 @@
     "quickActions": "Actions rapides",
     "quickActionsSub": "Gérer cette coopérative",
     "manageMembers": "Gérer les membres",
-    "editProfile": "Modifier le profil"
+    "editProfile": "Modifier le profil",
+    "physicalAddress": "Adresse physique",
+    "postalAddress": "Adresse postale"
   },
   "coopProfilePage": {
     "title": "Modifier le profil de la coopérative",
@@ -4713,7 +4716,26 @@
       "sectorRequired": "Le secteur est obligatoire",
       "typeSectorMismatch": "Le secteur doit correspondre au type d'institution",
       "registeredOnRequired": "La date d'enregistrement est obligatoire",
-      "regNoInUse": "Ce numéro d'enregistrement est déjà utilisé."
+      "regNoInUse": "Ce numéro d'enregistrement est déjà utilisé.",
+      "postalAddressRequired": "L'adresse postale est obligatoire",
+      "sectorOtherRequired": "Précisez le secteur",
+      "sectorOtherMax": "100 caractères maximum"
+    },
+    "coreFieldLocked": "Ne peut plus être modifié une fois la coopérative enregistrée.",
+    "physicalAddressLabel": "Adresse physique",
+    "physicalAddressOptional": "Adresse physique (facultatif)",
+    "placeholderPhysicalAddress": "Parcelle ou rue, ville",
+    "postalAddressLabel": "Adresse postale",
+    "postalAddressOptional": "Adresse postale (facultatif)",
+    "placeholderPostalAddress": "Boîte postale, ville, code postal",
+    "sectorOtherLabel": "Quel secteur ?",
+    "placeholderSectorOther": "ex. Pêche",
+    "tinLocked": "Ne peut plus être modifié une fois enregistré.",
+    "confirmCore": {
+      "title": "Vérifiez ces informations",
+      "description": "Le nom, le numéro d'enregistrement et le NIF ne pourront plus être modifiés après la création de la coopérative. Vérifiez qu'ils sont corrects avant de continuer.",
+      "back": "Revenir et modifier",
+      "confirm": "Confirmer et créer"
     }
   },
   "errorBoundary": {

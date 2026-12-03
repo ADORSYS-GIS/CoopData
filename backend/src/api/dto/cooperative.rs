@@ -30,6 +30,9 @@ pub struct CreateCooperativeRequest {
     #[validate(length(max = 500, message = "Address must be under 500 characters"))]
     pub address: Option<String>,
     #[serde(default)]
+    #[validate(length(max = 500, message = "Postal address must be under 500 characters"))]
+    pub postal_address: Option<String>,
+    #[serde(default)]
     pub georeference: Option<String>,
     #[validate(length(min = 1, max = 100, message = "Region must be 1-100 characters"))]
     pub region: String,
@@ -44,6 +47,10 @@ pub struct CreateCooperativeRequest {
     pub phone: Option<String>,
     #[validate(length(min = 1, max = 100, message = "Sector must be 1-100 characters"))]
     pub sector: String,
+    /// The sector in words, required when `sector` is "other".
+    #[serde(default)]
+    #[validate(length(max = 100, message = "Sector description must be under 100 characters"))]
+    pub sector_other: Option<String>,
     #[serde(default)]
     pub responsible_financial: Option<Uuid>,
     #[serde(default)]
@@ -143,6 +150,9 @@ pub struct CreateCooperativeProfileRequest {
     #[validate(length(max = 500, message = "Address must be under 500 characters"))]
     pub address: Option<String>,
     #[serde(default)]
+    #[validate(length(max = 500, message = "Postal address must be under 500 characters"))]
+    pub postal_address: Option<String>,
+    #[serde(default)]
     pub georeference: Option<String>,
     #[validate(length(min = 1, max = 100, message = "Region must be 1-100 characters"))]
     pub region: String,
@@ -157,6 +167,10 @@ pub struct CreateCooperativeProfileRequest {
     pub phone: Option<String>,
     #[validate(length(min = 1, max = 100, message = "Sector must be 1-100 characters"))]
     pub sector: String,
+    /// The sector in words, required when `sector` is "other".
+    #[serde(default)]
+    #[validate(length(max = 100, message = "Sector description must be under 100 characters"))]
+    pub sector_other: Option<String>,
     #[serde(default)]
     pub responsible_financial: Option<Uuid>,
     #[serde(default)]
@@ -217,6 +231,9 @@ pub struct UpdateCooperativeProfileRequest {
     #[validate(length(max = 500, message = "Address must be under 500 characters"))]
     pub address: Option<String>,
     #[serde(default)]
+    #[validate(length(max = 500, message = "Postal address must be under 500 characters"))]
+    pub postal_address: Option<String>,
+    #[serde(default)]
     pub georeference: Option<String>,
     #[serde(default)]
     #[validate(length(min = 1, max = 100, message = "Region must be 1-100 characters"))]
@@ -234,6 +251,9 @@ pub struct UpdateCooperativeProfileRequest {
     #[serde(default)]
     #[validate(length(min = 1, max = 100, message = "Sector must be 1-100 characters"))]
     pub sector: Option<String>,
+    #[serde(default)]
+    #[validate(length(max = 100, message = "Sector description must be under 100 characters"))]
+    pub sector_other: Option<String>,
     #[serde(default)]
     pub responsible_financial: Option<Uuid>,
     #[serde(default)]
@@ -259,11 +279,13 @@ pub struct CooperativeProfileResponse {
     pub reg_no: Option<String>,
     pub tin: Option<String>,
     pub address: Option<String>,
+    pub postal_address: Option<String>,
     pub georeference: Option<String>,
     pub region: Option<String>,
     pub geographic_classif: Option<String>,
     pub phone: Option<String>,
     pub sector: Option<String>,
+    pub sector_other: Option<String>,
     pub responsible_financial: Option<Uuid>,
     pub responsible_non_financial: Option<Uuid>,
     pub status: String,
@@ -299,11 +321,13 @@ impl From<crate::entities::cooperative::Model> for CooperativeProfileResponse {
             reg_no: m.reg_no,
             tin: m.tin,
             address: m.address,
+            postal_address: m.postal_address,
             georeference: m.georeference,
             region: m.region.map(|r| r.as_str().to_string()),
             geographic_classif: m.geographic_classif.map(|g| g.as_str().to_string()),
             phone: m.phone,
             sector: m.sector.map(|s| s.as_str().to_string()),
+            sector_other: m.sector_other,
             responsible_financial: m.responsible_financial,
             responsible_non_financial: m.responsible_non_financial,
             status: m.status.as_str().to_string(),

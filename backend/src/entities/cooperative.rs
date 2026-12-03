@@ -34,6 +34,8 @@ pub struct Model {
     #[sea_orm(nullable)]
     pub address: Option<String>,
     #[sea_orm(nullable)]
+    pub postal_address: Option<String>,
+    #[sea_orm(nullable)]
     pub georeference: Option<String>,
     #[sea_orm(nullable)]
     pub region: Option<EswatiniRegion>,
@@ -43,6 +45,8 @@ pub struct Model {
     pub phone: Option<String>,
     #[sea_orm(nullable)]
     pub sector: Option<CooperativeSector>,
+    #[sea_orm(nullable)]
+    pub sector_other: Option<String>,
     #[sea_orm(nullable)]
     pub responsible_financial: Option<Uuid>,
     #[sea_orm(nullable)]
